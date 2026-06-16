@@ -1,0 +1,42 @@
+{
+  "series_key": "phim-việt-giờ-vàng",
+  "channel": "Phim Việt Giờ Vàng",
+  "characters": {
+    "Anh hai": 2,
+    "Lisa": 2,
+    "Anh": 1,
+    "Em": 1,
+    "Ba": 1
+  },
+  "setting": "Phim bộ Việt Nam tâm lý xã hội, bối cảnh tiệc tùng và những lời đối thoại căng thẳng trong nhà.",
+  "vocabulary": {
+    "đánh ghen": 2,
+    "tiểu tam": 2,
+    "phản bội": 2,
+    "cắm sừng": 2,
+    "nhận nhầm người": 2,
+    "bạn trai": 2,
+    "xin lỗi": 2,
+    "xúm đánh nhau": 2,
+    "anh hai": 2,
+    "buổi tiệc": 2,
+    "trà thay rượu": 2,
+    "về nhà nghỉ ngơi": 1,
+    "vệ sĩ": 2,
+    "tiếp đại": 1,
+    "lên phòng": 2,
+    "không khỏe": 1,
+    "tiếp rượu": 1,
+    "ba": 1,
+    "sức khỏe": 1
+  },
+  "asr_prompt_seed": "Nhân vật: Anh hai, Lisa, Anh, Em, Ba. Từ khoá: đánh ghen, tiểu tam, phản bội, cắm sừng, nhận nhầm người, bạn trai.",
+  "titles_seen": [
+    "KẾ HOẠCH THỦ TIÊU ÔNG TRÙM | Phim Việt Nam Mới Hay Nhất 2026 | Phim Bộ Việt Nam Mới Hay 2026 | THVL"
+  ],
+  "jobs": [
+    "job_20260616_020238",
+    "job_20260616_024031"
+  ],
+  "updated_at": "2026-06-16T02:52:37.997649"
+}

@@ -1,0 +1,28 @@
+{
+  "lexicon": {
+    "đánh ghen": 3,
+    "tiểu tam": 3,
+    "phản bội": 3,
+    "cắm sừng": 3,
+    "nhận nhầm người": 3,
+    "bạn trai": 3,
+    "xin lỗi": 3,
+    "xúm đánh nhau": 3,
+    "anh hai": 2,
+    "buổi tiệc": 2,
+    "trà thay rượu": 2,
+    "về nhà nghỉ ngơi": 1,
+    "vệ sĩ": 2,
+    "tiếp đại": 1,
+    "lên phòng": 2,
+    "không khỏe": 1,
+    "tiếp rượu": 1,
+    "ba": 1,
+    "sức khỏe": 1
+  },
+  "signal_weights": {},
+  "good_phrases": {},
+  "bad_phrases": {},
+  "engagement": [],
+  "updated_at": "2026-06-16T02:52:37.998733"
+}

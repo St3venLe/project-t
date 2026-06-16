@@ -1,0 +1,30 @@
+{
+  "series_key": "gãy-movie",
+  "channel": "GÃY MOVIE",
+  "characters": {
+    "Mia": 1,
+    "Quang": 1,
+    "My": 1,
+    "Hiền": 1,
+    "Phương Anh": 1
+  },
+  "setting": "Cảnh phim/drama hiện đại xoay quanh hiểu lầm đánh ghen, tiểu tam và xung đột tình cảm.",
+  "vocabulary": {
+    "đánh ghen": 1,
+    "tiểu tam": 1,
+    "phản bội": 1,
+    "cắm sừng": 1,
+    "nhận nhầm người": 1,
+    "bạn trai": 1,
+    "xin lỗi": 1,
+    "xúm đánh nhau": 1
+  },
+  "asr_prompt_seed": "Nhân vật: Mia, Quang, My, Hiền, Phương Anh. Từ khoá: đánh ghen, tiểu tam, phản bội, cắm sừng, nhận nhầm người, bạn trai.",
+  "titles_seen": [
+    "ĐÁNH GHEN NHẦM NGƯỜI NỮ CHỦ TỊCH ĐƯỢC BẠN TRAI NHƯ Ý l GÃY MOVIE TẬP 78"
+  ],
+  "jobs": [
+    "job_20260605_151144"
+  ],
+  "updated_at": "2026-06-05T15:20:14.420966"
+}
