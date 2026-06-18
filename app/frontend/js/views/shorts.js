@@ -49,8 +49,13 @@ App.views.shorts = (function () {
     var actionRow = container.querySelector("[data-shorts-action]");
     var progress = container.querySelector("[data-shorts-progress]");
     var stepsEl = container.querySelector("[data-shorts-steps]");
+    var statusEl = container.querySelector("[data-shorts-status]");
+    var percentEl = container.querySelector("[data-shorts-percent]");
     var barEl = container.querySelector("[data-shorts-bar]");
     var barWrap = container.querySelector("[data-shorts-barwrap]");
+    var alertEl = container.querySelector("[data-shorts-alert]");
+    var alertTitle = container.querySelector("[data-shorts-alert-title]");
+    var alertBody = container.querySelector("[data-shorts-alert-body]");
     var grid = container.querySelector("[data-shorts-grid]");
     var heading = container.querySelector("[data-shorts-heading]");
     var countEl = container.querySelector("[data-shorts-count]");
@@ -62,6 +67,7 @@ App.views.shorts = (function () {
     var source = "url";
     var running = false;
     var timers = [];
+    var selectedFile = null;
 
     // Source toggle
     segBtns.forEach(function (btn) {
@@ -75,8 +81,15 @@ App.views.shorts = (function () {
         sourcePanels.forEach(function (p) {
           p.hidden = p.dataset.sourcePanel !== source;
         });
+        if (!running) clearAlert();
       });
     });
+
+    if (urlField) {
+      urlField.addEventListener("input", function () {
+        if (!running) clearAlert();
+      });
+    }
 
     // Upload — real file picker
     if (uploadBtn && dropTitle) {
@@ -93,9 +106,11 @@ App.views.shorts = (function () {
       fileInput.addEventListener("change", function () {
         var file = fileInput.files && fileInput.files[0];
         if (!file) return;
+        selectedFile = file;
         var sizeMB = (file.size / 1024 / 1024).toFixed(1);
         dropTitle.textContent = file.name + " · " + sizeMB + " MB";
         uploadBtn.classList.add("has-file");
+        clearAlert();
       });
     }
 
@@ -139,6 +154,15 @@ App.views.shorts = (function () {
       while (timers.length) window.clearTimeout(timers.pop());
     }
 
+    function progressStepFromPercent(percent) {
+      var safePercent = Math.max(0, Math.min(100, Number(percent) || 0));
+      if (safePercent >= 100) return SHORTS_STEPS.length;
+      return Math.min(
+        Math.floor((safePercent / 100) * SHORTS_STEPS.length),
+        SHORTS_STEPS.length - 1
+      );
+    }
+
     function renderSteps(activeIndex) {
       stepsEl.innerHTML = SHORTS_STEPS.map(function (label, i) {
         var state = "is-upcoming";
@@ -178,6 +202,7 @@ App.views.shorts = (function () {
       if (clips && clips.length > 0) {
         heading.textContent = t("Generated shorts");
         renderGrid(clips, true);
+        showAlert("success", "Shorts ready", clips.length + " clips generated from this video.");
       } else {
         // No clips from the API. This happens when the backend is unreachable
         // (offline/demo) or a job produced no highlights — fall back to the
@@ -191,6 +216,9 @@ App.views.shorts = (function () {
           .slice(0, 6);
         heading.textContent = t("Generated shorts");
         renderGrid(picks, true);
+        if (alertEl.hidden) {
+          showAlert("info", "Preview clips ready", "The generator did not return clips, so preview clips are shown here.");
+        }
       }
     }
 
@@ -228,11 +256,19 @@ App.views.shorts = (function () {
       if (running) return;
       if (source === "url" && !urlField.value.trim()) {
         urlField.classList.add("is-invalid");
+        showAlert("error", "YouTube URL required", "Paste a valid YouTube link before generating shorts.");
         urlField.focus();
         window.setTimeout(function () { urlField.classList.remove("is-invalid"); }, 1200);
         return;
       }
+      if (source === "upload" && !selectedFile) {
+        showAlert("error", "Video file required", "Choose an MP4 or MOV file before generating shorts.");
+        if (uploadBtn) uploadBtn.focus();
+        return;
+      }
 
+      clearTimers();
+      clearAlert();
       running = true;
       generateBtn.disabled = true;
       setProgressRunning(true);
@@ -246,6 +282,16 @@ App.views.shorts = (function () {
       if (source === "url") jobInput.url = urlField.value.trim();
 
       App.api.startShortsJob(jobInput).then(function (result) {
+        if (result.mocked) {
+          showAlert(
+            "error",
+            "Shorts service unavailable",
+            (result.error || "The job could not be created.") + ". Showing preview clips while the issue is fixed."
+          );
+          runSimulatedProgress("Generating preview clips");
+          return;
+        }
+
         var jobId = result.jobId;
         // Real renders take minutes (download + Whisper transcription + ffmpeg
         // 9:16 render with burned captions), and long videos take longer still.
@@ -373,6 +419,10 @@ App.views.shorts = (function () {
       '<div class="shorts-bar" role="progressbar" aria-label="' + t("Generating…") + '" aria-valuemin="0" aria-valuemax="100" data-shorts-barwrap>' +
       '<span class="shorts-bar__fill" data-shorts-bar></span>' +
       "</div>" +
+      "</div>" +
+      '<div class="shorts-alert" data-shorts-alert role="status" hidden>' +
+      '<strong class="shorts-alert__title" data-shorts-alert-title></strong>' +
+      '<span class="shorts-alert__body" data-shorts-alert-body></span>' +
       "</div>" +
       "</article>" +
       '<div class="shorts-results">' +
