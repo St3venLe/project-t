@@ -15,6 +15,7 @@
     Calendar: "Lịch",
     "Shorts Maker": "Video Ngắn",
     Library: "Thư viện",
+    "Apps & accounts": "Ứng dụng & tài khoản",
     Settings: "Cài đặt",
     "Help & support": "Trợ giúp",
 
@@ -70,24 +71,51 @@
     "AI Composer": "Soạn bài với AI",
     "Craft a post, schedule it, and let AI polish your copy.":
       "Soạn bài viết, lên lịch và để AI tinh chỉnh.",
+    "Draft once, tailor everywhere — with an AI assistant on hand.":
+      "Soạn một lần, tinh chỉnh cho từng kênh với trợ lý AI.",
+    "Start writing": "Bắt đầu viết",
+    "Link accounts": "Liên kết tài khoản",
     "Post to": "Đăng lên",
+    "Choose where this post goes.": "Chọn nơi bài viết sẽ được đăng.",
     Caption: "Nội dung",
+    "Post details": "Chi tiết bài viết",
+    "Write your caption — or let AI start it.": "Viết nội dung hoặc để AI bắt đầu.",
+    "Write something worth sharing…": "Viết điều gì đó đáng chia sẻ…",
+    "The preview refreshes instantly for each selected app.":
+      "Bản xem trước cập nhật ngay cho từng ứng dụng đã chọn.",
     "AI Assistants": "Trợ lý AI",
+    "AI assistant": "Trợ lý AI",
+    "Draft, polish, tag, and tune the post without leaving the composer.":
+      "Tạo nháp, chỉnh giọng, thêm thẻ và tối ưu bài viết ngay trong trình soạn.",
     "Generate caption": "Tạo nội dung",
     "Suggest hashtags": "Gợi ý hashtag",
     "Rewrite in 3 tones": "Viết lại (3 giọng)",
     "Boost engagement": "Tăng tương tác",
+    "Pick a tone to apply": "Chọn giọng để áp dụng",
     Professional: "Chuyên nghiệp",
     Casual: "Thân mật",
+    Bold: "Táo bạo",
     Witty: "Hài hước",
     Preview: "Xem trước",
+    "Live preview": "Xem trước",
+    "Preview device": "Thiết bị xem trước",
+    "Preview platform": "Nền tảng xem trước",
     Schedule: "Lên lịch",
+    "Schedule for later": "Lên lịch sau",
+    "Publish date & time": "Ngày & giờ đăng",
     Publish: "Đăng ngay",
     "Publishing…": "Đang đăng…",
     "Post published!": "Đã đăng bài!",
     "Post scheduled!": "Đã lên lịch!",
     "Media upload": "Tải ảnh/video",
+    Media: "Media",
+    "Share a photo or a video.": "Chia sẻ ảnh hoặc video.",
+    "Add photo": "Thêm ảnh",
+    "Add video": "Thêm video",
+    "Drag, drop, or click to attach media": "Kéo thả hoặc bấm để đính kèm media",
     Templates: "Mẫu",
+    "Start from a template": "Bắt đầu từ mẫu",
+    "Publish to platforms": "Đăng lên nền tảng",
     characters: "ký tự",
     "Scheduling is on": "Lên lịch: BẬT",
     "Scheduling is off": "Lên lịch: TẮT",
@@ -95,6 +123,21 @@
     "AI generated a caption.": "AI đã tạo nội dung.",
     "AI suggested hashtags.": "AI đã gợi ý hashtag.",
     "AI rewrote the caption.": "AI đã viết lại nội dung.",
+    "Optimized for engagement": "Đã tối ưu tương tác",
+    "Apps & features": "Ứng dụng & tính năng",
+    Manage: "Quản lý",
+    "Link social accounts": "Liên kết tài khoản mạng xã hội",
+    "Connect TikTok, Facebook, YouTube and prepare more channels.":
+      "Kết nối TikTok, Facebook, YouTube và chuẩn bị thêm kênh.",
+    "Platform-safe limits": "Giới hạn theo nền tảng",
+    "The counter follows the tightest selected app limit.":
+      "Bộ đếm dùng giới hạn chặt nhất trong các ứng dụng đã chọn.",
+    "Publishing queue": "Hàng chờ đăng",
+    "Schedule later or publish now from one clean action row.":
+      "Lên lịch hoặc đăng ngay trong một hàng thao tác rõ ràng.",
+    "Per-app previews": "Xem trước từng ứng dụng",
+    "Check the exact channel card before anything goes live.":
+      "Kiểm tra thẻ hiển thị của từng kênh trước khi đăng.",
 
     /* ── Template names ── */
     "Product Launch": "Ra mắt sản phẩm",
@@ -173,6 +216,8 @@
     /* ── Settings ── */
     "Workspace Settings": "Cài đặt không gian",
     "Manage your workspace preferences.": "Quản lý tùy chọn không gian.",
+    "Manage your workspace and account preferences.":
+      "Quản lý tùy chọn không gian và tài khoản.",
     "Workspace name": "Tên không gian",
     Timezone: "Múi giờ",
     Save: "Lưu",
@@ -185,6 +230,35 @@
     "Connected Platforms": "Nền tảng đã kết nối",
     "Connect your social media accounts to manage them from one place.":
       "Kết nối tài khoản mạng xã hội để quản lý từ một nơi.",
+    "Link account": "Liên kết tài khoản",
+    "Link social accounts, then use AI tools across the composer, inbox, calendar, and shorts workflow.":
+      "Liên kết tài khoản mạng xã hội, rồi dùng công cụ AI trong trình soạn, hộp thư, lịch và video ngắn.",
+    "Open Composer": "Mở trình soạn",
+    "Checking connected apps…": "Đang kiểm tra ứng dụng đã kết nối…",
+    "apps connected": "ứng dụng đã kết nối",
+    "Coming soon": "Sắp có",
+    "What becomes available once accounts are connected.":
+      "Các tính năng mở ra sau khi tài khoản được kết nối.",
+    "Unified publishing": "Đăng hợp nhất",
+    "Post once, tailor captions per app, and send it to every linked channel.":
+      "Soạn một lần, chỉnh nội dung theo từng ứng dụng và gửi đến mọi kênh đã liên kết.",
+    "AI inbox triage": "AI phân loại hộp thư",
+    "Merge comments, DMs, and mentions into one response queue.":
+      "Gộp bình luận, tin nhắn và lượt nhắc vào một hàng chờ phản hồi.",
+    "Shorts handoff": "Chuyển tiếp video ngắn",
+    "Send generated clips and captions straight into Composer.":
+      "Đưa clip và caption đã tạo thẳng sang trình soạn.",
+    "Calendar sync": "Đồng bộ lịch",
+    "Schedule posts with channel status visible before publishing.":
+      "Lên lịch bài viết với trạng thái kênh hiển thị trước khi đăng.",
+    "OAuth setup is not configured for this workspace yet.":
+      "OAuth chưa được cấu hình cho không gian này.",
+    "Could not start account linking.": "Không thể bắt đầu liên kết tài khoản.",
+    "Account disconnected.": "Đã ngắt kết nối tài khoản.",
+    "Could not disconnect account.": "Không thể ngắt kết nối tài khoản.",
+    "Could not load connected accounts.": "Không thể tải tài khoản đã kết nối.",
+    "Connection status unavailable": "Không có trạng thái kết nối",
+    "Working…": "Đang xử lý…",
     Connect: "Kết nối",
     Disconnect: "Ngắt kết nối",
     "Not connected": "Chưa kết nối",
