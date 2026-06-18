@@ -138,6 +138,18 @@
     "Finding highlights": "Đang tìm điểm nổi bật",
     "Rendering 9:16": "Đang dựng 9:16",
     New: "Mới",
+    "Generating shorts": "Đang tạo video ngắn",
+    "Generated shorts": "Video ngắn đã tạo",
+    "Suggested shorts": "Gợi ý video ngắn",
+    "Preparing…": "Đang chuẩn bị…",
+    "Couldn't generate shorts": "Không thể tạo video ngắn",
+    "The video couldn't be processed. Check the link or try uploading the file directly.":
+      "Không xử lý được video này. Hãy kiểm tra lại đường link hoặc thử tải file lên trực tiếp.",
+    "Still working on your video": "Vẫn đang xử lý video của bạn",
+    "This long video is taking a while. Generate again in a moment to see the finished clips.":
+      "Video dài cần thêm thời gian. Hãy tạo lại sau giây lát để xem các clip đã hoàn tất.",
+    "Drop in a long video and let AI cut scroll-stopping 9:16 shorts.":
+      "Thả vào một video dài và để AI cắt thành các clip 9:16 cuốn hút.",
 
     /* ── Library ── */
     "Content Library": "Thư viện nội dung",

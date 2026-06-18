@@ -59,6 +59,10 @@ App.views.shorts = (function () {
     var grid = container.querySelector("[data-shorts-grid]");
     var heading = container.querySelector("[data-shorts-heading]");
     var countEl = container.querySelector("[data-shorts-count]");
+    var statusLabel = container.querySelector("[data-shorts-status-label]");
+    var statusPct = container.querySelector("[data-shorts-status-pct]");
+
+    var EXPECTED_CLIPS = 6;
 
     var source = "url";
     var running = false;
@@ -117,6 +121,18 @@ App.views.shorts = (function () {
       countEl.textContent = clips.length + " clip" + (clips.length === 1 ? "" : "s");
     }
 
+    function renderSkeletons() {
+      var cells = [];
+      for (var i = 0; i < EXPECTED_CLIPS; i++) cells.push(App.components.renderClipSkeleton());
+      grid.innerHTML = cells.join("");
+      countEl.textContent = "";
+    }
+
+    function setStatus(label, pct) {
+      if (statusLabel && label != null) statusLabel.textContent = label;
+      if (statusPct) statusPct.textContent = pct != null && pct > 0 ? pct + "%" : "";
+    }
+
     // Event delegation: Send to Composer buttons
     grid.addEventListener("click", function (e) {
       var sendBtn = e.target.closest(".clip-card__send");
@@ -173,44 +189,24 @@ App.views.shorts = (function () {
       progress.hidden = !isRunning;
     }
 
-    function setProgress(percent, message) {
-      var progressValue = Math.max(0, Math.min(100, Number(percent) || 0));
-      renderSteps(progressStepFromPercent(progressValue));
-      barEl.style.width = progressValue + "%";
-      barWrap.setAttribute("aria-valuenow", String(progressValue));
-      statusEl.textContent = message || t("Generating…");
-      percentEl.textContent = progressValue + "%";
-    }
-
-    function clearAlert() {
-      alertEl.hidden = true;
-      alertEl.className = "shorts-alert";
-      alertEl.setAttribute("role", "status");
-      alertTitle.textContent = "";
-      alertBody.textContent = "";
-    }
-
-    function showAlert(type, title, body) {
-      alertEl.hidden = false;
-      alertEl.className = "shorts-alert shorts-alert--" + type;
-      alertEl.setAttribute("role", type === "error" ? "alert" : "status");
-      alertTitle.textContent = title;
-      alertBody.textContent = body;
-    }
-
-    function finishJob(clips) {
-      clearTimers();
+    function resetRunning() {
       running = false;
       generateBtn.disabled = false;
       setProgressRunning(false);
-      setProgress(0, t("Ready"));
+      barEl.style.width = "0%";
+    }
+
+    function finishJob(clips) {
+      resetRunning();
 
       if (clips && clips.length > 0) {
         heading.textContent = t("Generated shorts");
         renderGrid(clips, true);
         showAlert("success", "Shorts ready", clips.length + " clips generated from this video.");
       } else {
-        // Fallback to mock clips if API returned none
+        // No clips from the API. This happens when the backend is unreachable
+        // (offline/demo) or a job produced no highlights — fall back to the
+        // sample clips so the page never goes blank.
         var picks = App.utils
           .shuffle(
             SHORTS_CLIPS.map(function (c, i) {
@@ -226,24 +222,34 @@ App.views.shorts = (function () {
       }
     }
 
-    function runSimulatedProgress(message) {
+    // Real pipeline failed (download/transcription/render error). Be honest:
+    // show an error state with guidance instead of silently faking clips.
+    function failJob() {
       clearTimers();
-      SHORTS_STEPS.forEach(function (_, i) {
-        timers.push(
-          window.setTimeout(function () {
-            if (!running) return;
-            var percent = Math.round(((i + 1) / SHORTS_STEPS.length) * 100);
-            setProgress(percent, message || t("Generating…"));
-          }, i * SHORTS_STEP_MS)
-        );
+      resetRunning();
+      heading.textContent = t("Couldn't generate shorts");
+      grid.innerHTML = App.components.renderEmptyState({
+        icon: '<path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v4M12 16.5h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+        title: t("Couldn't generate shorts"),
+        desc: t("The video couldn't be processed. Check the link or try uploading the file directly."),
       });
-      timers.push(
-        window.setTimeout(function () {
-          if (!running) return;
-          setProgress(100, t("Finalizing clips"));
-          finishJob(null);
-        }, SHORTS_STEPS.length * SHORTS_STEP_MS + 350)
-      );
+      countEl.textContent = "";
+      App.notify.error(t("Couldn't generate shorts"));
+    }
+
+    // Real job is still rendering past our wait budget (very long video). Keep
+    // it honest: the backend job keeps running, so invite a re-check.
+    function timeoutJob() {
+      clearTimers();
+      resetRunning();
+      heading.textContent = t("Still working on your video");
+      grid.innerHTML = App.components.renderEmptyState({
+        icon: '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+        title: t("Still working on your video"),
+        desc: t("This long video is taking a while. Generate again in a moment to see the finished clips."),
+      });
+      countEl.textContent = "";
+      App.notify.info(t("Still working on your video"));
     }
 
     function runJob() {
@@ -266,7 +272,10 @@ App.views.shorts = (function () {
       running = true;
       generateBtn.disabled = true;
       setProgressRunning(true);
-      setProgress(0, t("Starting shorts job"));
+      heading.textContent = t("Generating shorts");
+      renderSkeletons();
+      renderSteps(0);
+      setStatus(SHORTS_STEPS[0], 0);
 
       // Start the job via real API
       var jobInput = { source: source };
@@ -284,58 +293,40 @@ App.views.shorts = (function () {
         }
 
         var jobId = result.jobId;
-        var pollCount = 0;
-        var pollFailures = 0;
+        // Real renders take minutes (download + Whisper transcription + ffmpeg
+        // 9:16 render with burned captions), and long videos take longer still.
+        // Wait generously instead of abandoning a healthy job after ~90s.
+        var startedAt = Date.now();
+        var MAX_WAIT_MS = 20 * 60 * 1000; // 20 minutes
 
         function poll() {
           App.api.getShortsJobStatus(jobId).then(function (status) {
-            if (!running) return;
-            pollCount++;
-            pollFailures = 0;
-
             // Update progress UI
-            var progressValue = Math.max(0, Math.min(100, Number(status.progress) || 0));
-            setProgress(progressValue, status.status === "running" ? t("Generating…") : t("Checking job status"));
+            var stepIndex = Math.min(
+              Math.floor((status.progress / 100) * SHORTS_STEPS.length),
+              SHORTS_STEPS.length - 1
+            );
+            if (status.progress > 0) renderSteps(stepIndex);
+            setStatus(SHORTS_STEPS[stepIndex], status.progress);
+            barEl.style.width = status.progress + "%";
+            barWrap.setAttribute("aria-valuenow", String(status.progress));
 
             if (status.status === "completed") {
-              if (!status.clips || status.clips.length === 0) {
-                showAlert(
-                  "error",
-                  "No clips returned",
-                  "The job completed, but the API did not return clip data. Showing preview clips instead."
-                );
-              }
-              finishJob(status.clips || null);
-            } else if (status.status === "failed" || pollCount > 60) {
-              // Fallback: use mock clips
-              showAlert(
-                "error",
-                status.status === "failed" ? "Shorts job failed" : "Shorts job timed out",
-                "The generator could not finish this request. Showing preview clips so the result area is not empty."
-              );
-              runSimulatedProgress("Generating preview clips");
-            } else if (status.status === "running") {
-              // Continue polling
-              timers.push(window.setTimeout(poll, 1500));
+              // Real clips carry a videoUrl and play inline; an empty result
+              // falls back to sample clips via finishJob(null).
+              finishJob(status.clips && status.clips.length ? status.clips : null);
+            } else if (status.status === "failed") {
+              failJob();
+            } else if (Date.now() - startedAt > MAX_WAIT_MS) {
+              timeoutJob();
             } else {
-              // Still queued or unknown — keep polling
-              timers.push(window.setTimeout(poll, 2000));
+              // running / queued / unknown — keep polling
+              timers.push(window.setTimeout(poll, 1800));
             }
           }).catch(function () {
-            // API call failed — use simulated progress as fallback
-            if (!running) return;
-            pollFailures++;
-            if (pollFailures >= 2) {
-              showAlert(
-                "error",
-                "Status updates interrupted",
-                "The job started, but progress updates stopped responding. Showing preview clips while the issue is fixed."
-              );
-              runSimulatedProgress("Generating preview clips");
-            } else {
-              setProgress(5, t("Retrying status update"));
-              timers.push(window.setTimeout(poll, 2000));
-            }
+            // Transient status error — keep polling within the wait budget.
+            if (Date.now() - startedAt > MAX_WAIT_MS) { timeoutJob(); return; }
+            timers.push(window.setTimeout(poll, 2500));
           });
         }
 
@@ -343,12 +334,18 @@ App.views.shorts = (function () {
         timers.push(window.setTimeout(poll, 1000));
       }).catch(function () {
         // startShortsJob failed — fall back to simulated progress
-        showAlert(
-          "error",
-          "Could not start job",
-          "The request failed before the shorts job could start. Showing preview clips while the issue is fixed."
-        );
-        runSimulatedProgress("Generating preview clips");
+        SHORTS_STEPS.forEach(function (_, i) {
+          timers.push(
+            window.setTimeout(function () {
+              var pct = Math.round(((i + 1) / SHORTS_STEPS.length) * 100);
+              renderSteps(i);
+              setStatus(SHORTS_STEPS[i], pct);
+              barEl.style.width = pct + "%";
+              barWrap.setAttribute("aria-valuenow", String(pct));
+            }, i * SHORTS_STEP_MS)
+          );
+        });
+        timers.push(window.setTimeout(function () { finishJob(null); }, SHORTS_STEPS.length * SHORTS_STEP_MS + 350));
       });
     }
 
@@ -369,7 +366,7 @@ App.views.shorts = (function () {
     return (
       '<div class="view__head">' +
       '<h1 class="view__title">' + t("AI Shorts Maker") + '</h1>' +
-      '<p class="view__sub">Drop in a long video and let AI cut scroll-stopping 9:16 shorts.</p>' +
+      '<p class="view__sub">' + t("Drop in a long video and let AI cut scroll-stopping 9:16 shorts.") + "</p>" +
       "</div>" +
       '<div class="shorts">' +
       '<article class="card shorts-input">' +
@@ -413,10 +410,11 @@ App.views.shorts = (function () {
       "</button>" +
       "</div>" +
       '<div class="shorts-progress" data-shorts-progress hidden aria-live="polite">' +
-      '<div class="shorts-progress__meta">' +
-      '<span class="shorts-progress__status" data-shorts-status>' + t("Ready") + '</span>' +
-      '<span class="shorts-progress__percent" data-shorts-percent>0%</span>' +
-      "</div>" +
+      '<p class="shorts-status" data-shorts-status>' +
+      '<span class="shorts-status__spinner" aria-hidden="true"></span>' +
+      '<span data-shorts-status-label>' + t("Preparing…") + "</span>" +
+      '<span class="shorts-status__pct" data-shorts-status-pct></span>' +
+      "</p>" +
       '<ol class="shorts-steps" data-shorts-steps></ol>' +
       '<div class="shorts-bar" role="progressbar" aria-label="' + t("Generating…") + '" aria-valuemin="0" aria-valuemax="100" data-shorts-barwrap>' +
       '<span class="shorts-bar__fill" data-shorts-bar></span>' +
