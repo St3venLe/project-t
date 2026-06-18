@@ -139,18 +139,23 @@ App.api = (function () {
    * GET with optional short-lived in-memory cache.
    * @param {string} path
    * @param {string} [abortKey]
+   * @param {{cache?: boolean}} [options]
    * @returns {Promise<any>}
    */
-  function get(path, abortKey) {
-    // Check cache for GET requests (only cache when no abortKey
-    // — stale navigation should always refetch)
+  function get(path, abortKey, options) {
+    options = options || {};
+    var useCache = options.cache !== false;
+
+    // Check cache for GET requests unless the caller needs live state.
     var cacheKey = "GET:" + path;
-    var cached = cacheGet(cacheKey);
-    if (cached !== null) {
-      return Promise.resolve(cached);
+    if (useCache) {
+      var cached = cacheGet(cacheKey);
+      if (cached !== null) {
+        return Promise.resolve(cached);
+      }
     }
     return request(path, { method: "GET" }, abortKey).then(function (data) {
-      cacheSet(cacheKey, data);
+      if (useCache) cacheSet(cacheKey, data);
       return data;
     });
   }
@@ -317,18 +322,22 @@ App.api = (function () {
   async function startShortsJob(input) {
     try {
       var data = await post("/api/shorts/jobs", { source: input.source, url: input.url || null });
-      return { jobId: data.job_id };
+      return { jobId: data.job_id, mocked: false };
     } catch (e) {
-      return { jobId: "job_mock_" + Date.now() };
+      return {
+        jobId: "job_mock_" + Date.now(),
+        mocked: true,
+        error: e && e.message ? e.message : "Shorts service unavailable",
+      };
     }
   }
 
   async function getShortsJobStatus(jobId) {
     try {
-      var data = await get("/api/shorts/jobs/" + jobId, "shorts_" + jobId);
+      var data = await get("/api/shorts/jobs/" + jobId, "shorts_" + jobId, { cache: false });
       return { status: data.status, progress: data.progress, clips: data.clips };
     } catch (e) {
-      return { status: "completed", progress: 100, clips: null };
+      throw e;
     }
   }
 
