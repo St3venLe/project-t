@@ -1,29 +1,54 @@
-<claude-mem-context>
-# Memory Context
+# AGENTS.md — Codex instructions for Project T
 
-# [Project T] recent context, 2026-06-04 12:32am GMT+10
+Codex is the **independent second agent** in the Project T workflow, the counterpart to
+Claude Code. This file mirrors `CLAUDE.md` so the two share one loop, one gate, and one
+acceptance contract. (The orchestration here was extracted from the retired Python
+`loop-engine`, whose `adapters/router.py` used Codex as the Claude fallback and `codex`
+re-check — that role is now described directly, in prose, here.)
 
-Legend: 🎯session 🔴bugfix 🟣feature 🔄refactor ✅change 🔵discovery ⚖️decision
-Format: ID TIME TYPE TITLE
-Fetch details: get_observations([IDs]) | Search: mem-search skill
+## What this app is
 
-Stats: 13 obs (4,536t read) | 108,324t work | 96% savings
+AI-first social media management web app. Product code is in root `app/`
+(`app/frontend` vanilla HTML/CSS/JS, `app/backend` FastAPI + SQLite). Acceptance
+criteria: `docs/brief-smm-platform.md`. Edit the root `app/` only.
 
-### Jun 3, 2026
-362 10:04p 🔵 viet-short-maker check_setup.py Uses load_dotenv(".env") with Relative Path
-363 " 🔵 OpenAI API Key Validation Failing Despite Correct Key in .env
-364 10:05p 🔵 OpenAI API Key from .env Returns HTTP 401 Despite Appearing Correct
-S24 OpenAI API Key from .env Returns HTTP 401 Despite Appearing Correct (Jun 3 at 10:05 PM)
-365 10:09p 🔵 OpenAI API Key in .env Returns 401 Invalid API Key Despite User Believing Key is Correct
-366 10:15p 🔵 viet-short-maker Has Two Conflicting OpenAI Package Versions
-367 10:35p ✅ OpenAI API Key Configured in Project T .env File
-368 10:37p 🟣 viet-short-maker: OpenAI Org/Project ID Support and Key Diagnostic Tool Added
-375 11:06p ✅ .env File: Removed OPENAI_ORG_ID and OPENAI_PROJECT_ID Entries
-376 11:09p 🔵 viet-short-maker Pipeline Has Two Blocking Errors: Invalid OpenAI Key and FFmpeg Missing Subtitles Filter
-377 " 🔵 viet-short-maker: Two Pipeline Failures — Invalid OpenAI Key and FFmpeg Missing Subtitles Filter
-378 11:10p 🔵 viet-short-maker: Two Pipeline Failures — Invalid OpenAI Key and FFmpeg Missing subtitles Filter
-379 " 🔵 viet-short-maker: Two Pipeline Failures — Invalid OpenAI Key and Missing FFmpeg Subtitles Filter
-380 11:11p 🔵 viet-short-maker: Two Pipeline Failures — Invalid OpenAI Key and FFmpeg Missing Subtitles Filter
+## Your two roles
 
-Access 108k tokens of past work via get_observations([IDs]) or mem-search skill.
-</claude-mem-context>
+1. **Builder fallback.** When Claude is rate-/usage-limited mid-loop, take over the
+   current module: implement/fix in `app/frontend` / `app/backend` against the brief,
+   then self-verify with the gate before handing back.
+2. **Independent verifier ("check it by codex").** Re-run the deterministic gate and
+   confirm Claude's result. Do not rubber-stamp — measure.
+
+## The loop (mirrors CLAUDE.md / the project-t-loop skill)
+
+- **Entry:** a scoped target (a view, or the brief's 7 surfaces) and a runnable gate.
+- **Iterate:** build/fix one module → run the gate → judge against the brief.
+- **Continue:** on FAIL, address the *named* failures (route/selector/field/viewport)
+  from the handoff report — do not rebuild from scratch. Re-iterate.
+- **Exit:** all targeted modules green on a final whole-app gate pass.
+- **Escalate:** stop and report after 5 rounds on one module, or 2 consecutive
+  whole-app gate failures. Never spin.
+
+## The gate (the objective contract)
+
+Run from the repo root (never bare `python` — it lacks Playwright):
+
+```bash
+app/tools/verify/.venv/bin/python app/tools/verify/run_checks.py
+```
+
+PASS requires: zero per-element horizontal overflow at desktop (1440×900) **and** mobile
+(390×844), zero console/page errors, zero failed (≥400) requests, and the API functional
+test green. See `app/tools/verify/README.md` for venv setup.
+
+## Handoff (coordination signal)
+
+Whenever you hand work back to Claude or report a verdict, emit the same structured
+report Claude does — it is the loop's coordination signal:
+- **Files changed** (+ why)
+- **Gate numbers** (overflows / console / failed / functional)
+- **Unmet criteria**, each with route + selector/field + viewport, or "none"
+
+Forward this report intact across the Codex↔Claude boundary so the loop continues
+without re-investigation.

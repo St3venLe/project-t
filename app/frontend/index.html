@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Project T — AI Social Media Management</title>
+    <meta name="description" content="Project T: AI-first social media management. Schedule posts, manage inbox, and create short-form video content across all platforms." />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preload" href="css/base.css" as="style" />
+    <link rel="preload" href="css/layout.css" as="style" />
+    <link rel="preload" href="css/components.css" as="style" />
+    <link rel="preload" href="css/views.css" as="style" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/views.css" />
+    <link rel="stylesheet" href="css/auth.css" />
+  </head>
+  <body>
+    <!-- Skip to content -->
+    <a href="#main-content" class="skip-link">Chuyển đến nội dung chính</a>
+
+    <div class="app-shell" data-app-shell>
+      <!-- Mobile backdrop for sidebar overlay -->
+      <div class="sidebar-backdrop" data-backdrop hidden></div>
+
+      <!-- Left sidebar -->
+      <aside class="sidebar" data-sidebar aria-label="Điều hướng chính">
+        <div class="sidebar__logo">
+          <span class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+              <path d="M4 5h16M12 5v14" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" />
+            </svg>
+          </span>
+          <span class="logo-text">Project T</span>
+        </div>
+
+        <!-- Nav group: Main -->
+        <div class="sidebar__nav-group">
+          <span class="sidebar__nav-label">Chính</span>
+          <nav class="nav" aria-label="Điều hướng chính">
+            <button class="nav__item is-active" data-view="dashboard" type="button"
+              aria-current="page">
+              <span class="nav__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                  <path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z"
+                    stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span class="nav__label">Bảng tin</span>
+            </button>
+
+            <button class="nav__item" data-view="inbox" type="button">
+              <span class="nav__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                  <path d="M3 13h4l2 3h6l2-3h4M3 13l3-8h12l3 8M3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"
+                    stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span class="nav__label">Hộp thư</span>
+              <span class="nav__badge">5</span>
+            </button>
+
+            <button class="nav__item" data-view="composer" type="button">
+              <span class="nav__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                  <path d="M4 20h4l10-10-4-4L4 16v4ZM14 6l4 4"
+                    stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span class="nav__label">Soạn bài</span>
+            </button>
+
+            <button class="nav__item" data-view="calendar" type="button">
+              <span class="nav__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                  <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M3 9h18M9 3v4M15 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  <path d="M8 13h2v2H8v-2Zm3 0h2v2h-2v-2Zm3 0h2v2h-2v-2Z" fill="currentColor" />
+                </svg>
+              </span>
+              <span class="nav__label">Lịch</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Nav group: Creation -->
+        <div class="sidebar__nav-group">
+          <span class="sidebar__nav-label">Sáng tạo</span>
+          <nav class="nav" aria-label="Công cụ sáng tạo">
+            <button class="nav__item" data-view="shorts" type="button">
+              <span class="nav__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                  <rect x="4" y="3" width="16" height="18" rx="3"
+                    stroke="currentColor" stroke-width="1.8" />
+                  <path d="M10 8.5v7l5.5-3.5L10 8.5Z"
+                    stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span class="nav__label">Video Ngắn</span>
+            </button>
+
+            <button class="nav__item" data-view="library" type="button">
+              <span class="nav__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                  <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M9 3v18M15 3v18M3 9h18M3 15h18" stroke="currentColor" stroke-width="1.8" />
+                </svg>
+              </span>
+              <span class="nav__label">Thư viện</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Nav group: General -->
+        <div class="sidebar__nav-group">
+          <span class="sidebar__nav-label">Chung</span>
+          <nav class="nav" aria-label="Cài đặt chung">
+            <button class="nav__item" data-view="settings" type="button">
+              <span class="nav__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                  <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"
+                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="nav__label">Cài đặt</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="sidebar__footer">
+          <button class="nav__item nav__item--muted" data-view="help" type="button">
+            <span class="nav__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
+                <path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8M12 17h.01"
+                  stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="nav__label">Trợ giúp</span>
+          </button>
+
+          <button class="sidebar__collapse-btn" data-sidebar-collapse type="button"
+            aria-label="Thu gọn thanh bên">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+              <path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <div class="user-mini">
+            <span class="avatar avatar--sm" aria-hidden="true">AL</span>
+            <span class="user-mini__meta">
+              <span class="user-mini__name">Linh Nguyễn</span>
+              <span class="user-mini__role">Quản lý mạng xã hội</span>
+            </span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right column: top bar + content -->
+      <div class="main">
+        <header class="topbar">
+          <button class="icon-btn topbar__hamburger" data-menu-toggle type="button"
+            aria-label="Chuyển đổi điều hướng">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+              <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <div class="topbar__search" data-search>
+            <svg class="topbar__search-icon" viewBox="0 0 24 24" width="18" height="18"
+              fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
+              <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" />
+            </svg>
+            <input class="topbar__search-input" type="search" data-search-input
+              placeholder="Tìm kiếm bài viết, tin nhắn…" aria-label="Tìm kiếm" />
+            <kbd class="topbar__search-kbd" aria-hidden="true">⌘K</kbd>
+          </div>
+
+          <div class="topbar__spacer"></div>
+
+          <button class="icon-btn topbar__notification" data-notification-toggle
+            type="button" aria-label="Thông báo">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span class="topbar__notification-dot" aria-hidden="true"></span>
+          </button>
+
+          <button class="btn btn--accent topbar__create" data-create-post type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" />
+            </svg>
+            <span class="topbar__create-label">Tạo bài viết</span>
+          </button>
+
+          <div class="topbar__user" data-user-menu>
+            <button class="topbar__user-btn" data-user-toggle type="button"
+              aria-haspopup="true" aria-expanded="false">
+              <span class="avatar" aria-hidden="true">LN</span>
+              <span class="topbar__user-name">Linh Nguyễn</span>
+              <svg class="topbar__user-chevron" viewBox="0 0 24 24" width="16" height="16"
+                fill="none" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <div class="topbar__user-dropdown" data-user-dropdown hidden>
+              <button class="topbar__user-action" data-view="settings" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"
+                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                Cài đặt
+              </button>
+              <button class="topbar__user-action" type="button" data-theme-toggle>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11 1.5 1.5M19 5l-1.5 1.5M6.5 17.5 5 19"
+                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+                Giao diện
+              </button>
+              <hr class="topbar__user-divider" />
+              <button class="topbar__user-action topbar__user-action--danger" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"
+                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                Đăng xuất
+              </button>
+            </div>
+          </div>
+
+          <!-- Workspace switcher (compact, in topbar) -->
+          <div class="workspace-switcher" data-workspace>
+            <button class="workspace-switcher__btn" data-workspace-toggle type="button"
+              aria-haspopup="listbox" aria-expanded="false">
+              <span class="workspace-switcher__dot" aria-hidden="true"></span>
+              <span class="workspace-switcher__name" data-workspace-name>Thương Hiệu Việt</span>
+              <svg class="workspace-switcher__chevron" viewBox="0 0 24 24" width="16" height="16"
+                fill="none" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <ul class="workspace-switcher__menu" data-workspace-menu role="listbox" hidden>
+              <li role="option" data-workspace-option class="is-selected">Thương Hiệu Việt</li>
+              <li role="option" data-workspace-option>Northwind Media</li>
+              <li role="option" data-workspace-option>Bright Labs</li>
+            </ul>
+          </div>
+        </header>
+
+        <main class="content" data-content id="main-content">
+          <!-- Views are rendered dynamically by the router -->
+        </main>
+      </div>
+    </div>
+
+    <!-- Core modules (load order matters) -->
+    <script src="js/utils.js" defer></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/i18n.js" defer></script>
+    <script src="js/router.js" defer></script>
+    <script src="js/state.js" defer></script>
+
+    <!-- Component modules -->
+    <script src="js/components/empty-state.js" defer></script>
+    <script src="js/components/skeleton.js" defer></script>
+    <script src="js/components/stat-card.js" defer></script>
+    <script src="js/components/clip-card.js" defer></script>
+    <script src="js/components/feed-item.js" defer></script>
+    <script src="js/components/library-item.js" defer></script>
+    <script src="js/components/bulk-modal.js" defer></script>
+
+    <!-- View modules -->
+    <script src="js/views/dashboard.js" defer></script>
+    <script src="js/views/inbox.js" defer></script>
+    <script src="js/views/composer.js" defer></script>
+    <script src="js/views/calendar.js" defer></script>
+    <script src="js/views/shorts.js" defer></script>
+    <script src="js/views/library.js" defer></script>
+    <script src="js/views/settings.js" defer></script>
+    <script src="js/views/login.js" defer></script>
+    <script src="js/views/register.js" defer></script>
+
+    <!-- App bootstrap (registers routes, starts router) -->
+    <script src="js/toast.js" defer></script>
+    <script src="js/app.js" defer></script>
+
+    <!-- Toast notification container (fixed bottom-right) -->
+    <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="false"></div>
+  </body>
+</html>

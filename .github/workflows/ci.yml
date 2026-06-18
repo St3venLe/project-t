@@ -1,0 +1,36 @@
+name: CI
+
+# Runs the deterministic acceptance gate (app/tools/verify) against the app on every
+# push / PR — the same gate the project-t-loop skill and the agents use locally.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  acceptance-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend + gate dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r app/backend/requirements.txt
+          pip install -r app/tools/verify/requirements.txt
+
+      - name: Install Playwright browser
+        run: python -m playwright install --with-deps chromium
+
+      - name: Run acceptance gate
+        env:
+          AI_PROVIDER: mock
+          AI_MOCK: "true"
+        # run_checks.py boots the backend itself, captures desktop+mobile, runs the
+        # functional test, and exits non-zero on any failure.
+        run: python app/tools/verify/run_checks.py

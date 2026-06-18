@@ -1,0 +1,51 @@
+# Tool and VCS state — ignore .claude/ EXCEPT the project's own reusable harness
+# (the pt-builder/pt-verifier agents and the project-t-loop skill ship with the repo;
+# installed third-party skills and local settings stay out).
+.claude/*
+!.claude/agents/
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/project-t-loop/
+.codex/
+.agents/
+.playwright/
+.playwright-cli/
+.impeccable/
+.rgignore
+
+# Retired Python loop-engine — kept locally for reference, not shipped to GitHub.
+# Its orchestration is now native (project-t-loop skill) and its deterministic gate
+# was extracted to app/tools/verify/.
+attic/
+
+# Python / test caches
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/*.pyc
+
+# Loop-engine generated state
+**/worktrees/
+**/_artifacts/
+
+# App generated/runtime data
+app/data/
+**/data/outputs/
+**/data/uploads/
+**/data/transcripts/
+**/data/jobs.db
+
+# Environment files (keep examples)
+.env
+!.env.example
+
+# OS/editor noise
+**/.DS_Store
+
+# Large media artifacts
+**/*.mp4
+**/*.mov
+**/*.mkv
+**/*.mp3
+**/*.wav
+**/*.webm
