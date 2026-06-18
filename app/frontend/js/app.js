@@ -224,6 +224,7 @@
     App.router.register("calendar", { mount: App.views.calendar.mount });
     App.router.register("shorts", { mount: App.views.shorts.mount });
     App.router.register("library", { mount: App.views.library.mount });
+    App.router.register("accounts", { mount: App.views.accounts.mount });
     App.router.register("settings", { mount: App.views.settings.mount });
     App.router.register("help", {
       mount: function (container) {

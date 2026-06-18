@@ -198,12 +198,47 @@ App.api = (function () {
   ];
 
   var MOCK_ACCOUNTS = [
-    { platform: "facebook", name: "Facebook", connected: true },
-    { platform: "x", name: "X / Twitter", connected: true },
-    { platform: "instagram", name: "Instagram", connected: true },
-    { platform: "youtube", name: "YouTube", connected: true },
-    { platform: "tiktok", name: "TikTok", connected: false },
+    { platform: "facebook", name: "Facebook", accountName: "Thương Hiệu Việt", connected: true, available: true },
+    { platform: "instagram", name: "Instagram", accountName: "@thuonghieuviet", connected: true, available: false },
+    { platform: "tiktok", name: "TikTok", accountName: null, connected: false, available: true },
+    { platform: "x", name: "X / Twitter", accountName: "@thuonghieuviet", connected: true, available: false },
+    { platform: "linkedin", name: "LinkedIn", accountName: null, connected: false, available: false },
+    { platform: "youtube", name: "YouTube", accountName: "Project T Studio", connected: true, available: true },
   ];
+
+  var PLATFORM_LABELS = {
+    facebook: "Facebook",
+    instagram: "Instagram",
+    tiktok: "TikTok",
+    x: "X / Twitter",
+    linkedin: "LinkedIn",
+    youtube: "YouTube",
+  };
+
+  function normalizePlatformAccounts(rows) {
+    var byPlatform = {};
+    (rows || []).forEach(function (row) {
+      var id = row.platform;
+      byPlatform[id] = {
+        platform: id,
+        name: PLATFORM_LABELS[id] || id,
+        accountName: row.account_name || row.accountName || null,
+        connected: !!(row.is_connected || row.connected),
+        available: ["facebook", "tiktok", "youtube"].indexOf(id) !== -1,
+        tokenExpiresAt: row.token_expires_at || row.tokenExpiresAt || null,
+      };
+    });
+    return ["facebook", "instagram", "tiktok", "x", "linkedin", "youtube"].map(function (id) {
+      return byPlatform[id] || {
+        platform: id,
+        name: PLATFORM_LABELS[id] || id,
+        accountName: null,
+        connected: false,
+        available: ["facebook", "tiktok", "youtube"].indexOf(id) !== -1,
+        tokenExpiresAt: null,
+      };
+    });
+  }
 
   var MOCK_INBOX = [
     { id: 1, platform: "instagram", author: "Minh Trần", kind: "comment", time: "2m", snippet: "Yêu cái reel mới 🔥 khi nào ra mắt vậy? Cần cái này lên feed gấp." },
@@ -404,6 +439,34 @@ App.api = (function () {
     }
   }
 
+  /* ========== Platform connections ========== */
+
+  async function fetchPlatforms() {
+    try {
+      var data = await get("/api/platforms", "platforms");
+      return normalizePlatformAccounts(data);
+    } catch (e) {
+      return MOCK_ACCOUNTS;
+    }
+  }
+
+  async function connectPlatform(platform) {
+    try {
+      return await get("/api/platforms/" + encodeURIComponent(platform) + "/auth", "platform_auth_" + platform);
+    } catch (e) {
+      return { url: "#/accounts", fallback: true };
+    }
+  }
+
+  async function disconnectPlatform(platform) {
+    cacheClear();
+    try {
+      return await post("/api/platforms/" + encodeURIComponent(platform) + "/disconnect", {});
+    } catch (e) {
+      return { success: true };
+    }
+  }
+
   /* ========== Dashboard Insights ========== */
 
   var MOCK_INSIGHTS = {
@@ -569,6 +632,9 @@ App.api = (function () {
     getShortsJobStatus: getShortsJobStatus,
     fetchSettings: fetchSettings,
     saveSettings: saveSettings,
+    fetchPlatforms: fetchPlatforms,
+    connectPlatform: connectPlatform,
+    disconnectPlatform: disconnectPlatform,
     fetchPosts: fetchPosts,
     deletePost: deletePost,
     fetchTemplates: fetchTemplates,
