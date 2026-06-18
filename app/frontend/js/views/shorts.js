@@ -49,15 +49,25 @@ App.views.shorts = (function () {
     var actionRow = container.querySelector("[data-shorts-action]");
     var progress = container.querySelector("[data-shorts-progress]");
     var stepsEl = container.querySelector("[data-shorts-steps]");
+    var statusEl = container.querySelector("[data-shorts-status]");
+    var percentEl = container.querySelector("[data-shorts-percent]");
     var barEl = container.querySelector("[data-shorts-bar]");
     var barWrap = container.querySelector("[data-shorts-barwrap]");
+    var alertEl = container.querySelector("[data-shorts-alert]");
+    var alertTitle = container.querySelector("[data-shorts-alert-title]");
+    var alertBody = container.querySelector("[data-shorts-alert-body]");
     var grid = container.querySelector("[data-shorts-grid]");
     var heading = container.querySelector("[data-shorts-heading]");
     var countEl = container.querySelector("[data-shorts-count]");
+    var statusLabel = container.querySelector("[data-shorts-status-label]");
+    var statusPct = container.querySelector("[data-shorts-status-pct]");
+
+    var EXPECTED_CLIPS = 6;
 
     var source = "url";
     var running = false;
     var timers = [];
+    var selectedFile = null;
 
     // Source toggle
     segBtns.forEach(function (btn) {
@@ -71,8 +81,15 @@ App.views.shorts = (function () {
         sourcePanels.forEach(function (p) {
           p.hidden = p.dataset.sourcePanel !== source;
         });
+        if (!running) clearAlert();
       });
     });
+
+    if (urlField) {
+      urlField.addEventListener("input", function () {
+        if (!running) clearAlert();
+      });
+    }
 
     // Upload — real file picker
     if (uploadBtn && dropTitle) {
@@ -89,9 +106,11 @@ App.views.shorts = (function () {
       fileInput.addEventListener("change", function () {
         var file = fileInput.files && fileInput.files[0];
         if (!file) return;
+        selectedFile = file;
         var sizeMB = (file.size / 1024 / 1024).toFixed(1);
         dropTitle.textContent = file.name + " · " + sizeMB + " MB";
         uploadBtn.classList.add("has-file");
+        clearAlert();
       });
     }
 
@@ -100,6 +119,18 @@ App.views.shorts = (function () {
         return App.components.renderClipCard(clip, fresh);
       }).join("");
       countEl.textContent = clips.length + " clip" + (clips.length === 1 ? "" : "s");
+    }
+
+    function renderSkeletons() {
+      var cells = [];
+      for (var i = 0; i < EXPECTED_CLIPS; i++) cells.push(App.components.renderClipSkeleton());
+      grid.innerHTML = cells.join("");
+      countEl.textContent = "";
+    }
+
+    function setStatus(label, pct) {
+      if (statusLabel && label != null) statusLabel.textContent = label;
+      if (statusPct) statusPct.textContent = pct != null && pct > 0 ? pct + "%" : "";
     }
 
     // Event delegation: Send to Composer buttons
@@ -121,6 +152,15 @@ App.views.shorts = (function () {
     // Progress simulation (Phase 4: replaced with real API polling)
     function clearTimers() {
       while (timers.length) window.clearTimeout(timers.pop());
+    }
+
+    function progressStepFromPercent(percent) {
+      var safePercent = Math.max(0, Math.min(100, Number(percent) || 0));
+      if (safePercent >= 100) return SHORTS_STEPS.length;
+      return Math.min(
+        Math.floor((safePercent / 100) * SHORTS_STEPS.length),
+        SHORTS_STEPS.length - 1
+      );
     }
 
     function renderSteps(activeIndex) {
@@ -149,17 +189,24 @@ App.views.shorts = (function () {
       progress.hidden = !isRunning;
     }
 
-    function finishJob(clips) {
+    function resetRunning() {
       running = false;
       generateBtn.disabled = false;
       setProgressRunning(false);
       barEl.style.width = "0%";
+    }
+
+    function finishJob(clips) {
+      resetRunning();
 
       if (clips && clips.length > 0) {
         heading.textContent = t("Generated shorts");
         renderGrid(clips, true);
+        showAlert("success", "Shorts ready", clips.length + " clips generated from this video.");
       } else {
-        // Fallback to mock clips if API returned none
+        // No clips from the API. This happens when the backend is unreachable
+        // (offline/demo) or a job produced no highlights — fall back to the
+        // sample clips so the page never goes blank.
         var picks = App.utils
           .shuffle(
             SHORTS_CLIPS.map(function (c, i) {
@@ -169,58 +216,117 @@ App.views.shorts = (function () {
           .slice(0, 6);
         heading.textContent = t("Generated shorts");
         renderGrid(picks, true);
+        if (alertEl.hidden) {
+          showAlert("info", "Preview clips ready", "The generator did not return clips, so preview clips are shown here.");
+        }
       }
+    }
+
+    // Real pipeline failed (download/transcription/render error). Be honest:
+    // show an error state with guidance instead of silently faking clips.
+    function failJob() {
+      clearTimers();
+      resetRunning();
+      heading.textContent = t("Couldn't generate shorts");
+      grid.innerHTML = App.components.renderEmptyState({
+        icon: '<path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9v4M12 16.5h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+        title: t("Couldn't generate shorts"),
+        desc: t("The video couldn't be processed. Check the link or try uploading the file directly."),
+      });
+      countEl.textContent = "";
+      App.notify.error(t("Couldn't generate shorts"));
+    }
+
+    // Real job is still rendering past our wait budget (very long video). Keep
+    // it honest: the backend job keeps running, so invite a re-check.
+    function timeoutJob() {
+      clearTimers();
+      resetRunning();
+      heading.textContent = t("Still working on your video");
+      grid.innerHTML = App.components.renderEmptyState({
+        icon: '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
+        title: t("Still working on your video"),
+        desc: t("This long video is taking a while. Generate again in a moment to see the finished clips."),
+      });
+      countEl.textContent = "";
+      App.notify.info(t("Still working on your video"));
     }
 
     function runJob() {
       if (running) return;
       if (source === "url" && !urlField.value.trim()) {
         urlField.classList.add("is-invalid");
+        showAlert("error", "YouTube URL required", "Paste a valid YouTube link before generating shorts.");
         urlField.focus();
         window.setTimeout(function () { urlField.classList.remove("is-invalid"); }, 1200);
         return;
       }
+      if (source === "upload" && !selectedFile) {
+        showAlert("error", "Video file required", "Choose an MP4 or MOV file before generating shorts.");
+        if (uploadBtn) uploadBtn.focus();
+        return;
+      }
 
+      clearTimers();
+      clearAlert();
       running = true;
       generateBtn.disabled = true;
       setProgressRunning(true);
+      heading.textContent = t("Generating shorts");
+      renderSkeletons();
+      renderSteps(0);
+      setStatus(SHORTS_STEPS[0], 0);
 
       // Start the job via real API
       var jobInput = { source: source };
       if (source === "url") jobInput.url = urlField.value.trim();
 
       App.api.startShortsJob(jobInput).then(function (result) {
+        if (result.mocked) {
+          showAlert(
+            "error",
+            "Shorts service unavailable",
+            (result.error || "The job could not be created.") + ". Showing preview clips while the issue is fixed."
+          );
+          runSimulatedProgress("Generating preview clips");
+          return;
+        }
+
         var jobId = result.jobId;
-        var pollCount = 0;
+        // Real renders take minutes (download + Whisper transcription + ffmpeg
+        // 9:16 render with burned captions), and long videos take longer still.
+        // Wait generously instead of abandoning a healthy job after ~90s.
+        var startedAt = Date.now();
+        var MAX_WAIT_MS = 20 * 60 * 1000; // 20 minutes
 
         function poll() {
           App.api.getShortsJobStatus(jobId).then(function (status) {
-            pollCount++;
-
             // Update progress UI
             var stepIndex = Math.min(
               Math.floor((status.progress / 100) * SHORTS_STEPS.length),
               SHORTS_STEPS.length - 1
             );
             if (status.progress > 0) renderSteps(stepIndex);
+            setStatus(SHORTS_STEPS[stepIndex], status.progress);
             barEl.style.width = status.progress + "%";
             barWrap.setAttribute("aria-valuenow", String(status.progress));
 
-            if (status.status === "completed" && status.clips) {
-              finishJob(status.clips);
-            } else if (status.status === "failed" || pollCount > 60) {
-              // Fallback: use mock clips
-              finishJob(null);
-            } else if (status.status === "running") {
-              // Continue polling
-              timers.push(window.setTimeout(poll, 1500));
+            if (status.status === "completed") {
+              // Real clips carry a videoUrl and play inline; an empty result
+              // falls back to sample clips via finishJob(null).
+              finishJob(status.clips && status.clips.length ? status.clips : null);
+            } else if (status.status === "failed") {
+              failJob();
+            } else if (Date.now() - startedAt > MAX_WAIT_MS) {
+              timeoutJob();
             } else {
-              // Still queued or unknown — keep polling
-              timers.push(window.setTimeout(poll, 2000));
+              // running / queued / unknown — keep polling
+              timers.push(window.setTimeout(poll, 1800));
             }
           }).catch(function () {
-            // API call failed — use simulated progress as fallback
-            timers.push(window.setTimeout(poll, 2000));
+            // Transient status error — keep polling within the wait budget.
+            if (Date.now() - startedAt > MAX_WAIT_MS) { timeoutJob(); return; }
+            timers.push(window.setTimeout(poll, 2500));
           });
         }
 
@@ -231,9 +337,11 @@ App.views.shorts = (function () {
         SHORTS_STEPS.forEach(function (_, i) {
           timers.push(
             window.setTimeout(function () {
+              var pct = Math.round(((i + 1) / SHORTS_STEPS.length) * 100);
               renderSteps(i);
-              barEl.style.width = Math.round(((i + 1) / SHORTS_STEPS.length) * 100) + "%";
-              barWrap.setAttribute("aria-valuenow", String(Math.round(((i + 1) / SHORTS_STEPS.length) * 100)));
+              setStatus(SHORTS_STEPS[i], pct);
+              barEl.style.width = pct + "%";
+              barWrap.setAttribute("aria-valuenow", String(pct));
             }, i * SHORTS_STEP_MS)
           );
         });
@@ -258,7 +366,7 @@ App.views.shorts = (function () {
     return (
       '<div class="view__head">' +
       '<h1 class="view__title">' + t("AI Shorts Maker") + '</h1>' +
-      '<p class="view__sub">Drop in a long video and let AI cut scroll-stopping 9:16 shorts.</p>' +
+      '<p class="view__sub">' + t("Drop in a long video and let AI cut scroll-stopping 9:16 shorts.") + "</p>" +
       "</div>" +
       '<div class="shorts">' +
       '<article class="card shorts-input">' +
@@ -302,10 +410,19 @@ App.views.shorts = (function () {
       "</button>" +
       "</div>" +
       '<div class="shorts-progress" data-shorts-progress hidden aria-live="polite">' +
+      '<p class="shorts-status" data-shorts-status>' +
+      '<span class="shorts-status__spinner" aria-hidden="true"></span>' +
+      '<span data-shorts-status-label>' + t("Preparing…") + "</span>" +
+      '<span class="shorts-status__pct" data-shorts-status-pct></span>' +
+      "</p>" +
       '<ol class="shorts-steps" data-shorts-steps></ol>' +
       '<div class="shorts-bar" role="progressbar" aria-label="' + t("Generating…") + '" aria-valuemin="0" aria-valuemax="100" data-shorts-barwrap>' +
       '<span class="shorts-bar__fill" data-shorts-bar></span>' +
       "</div>" +
+      "</div>" +
+      '<div class="shorts-alert" data-shorts-alert role="status" hidden>' +
+      '<strong class="shorts-alert__title" data-shorts-alert-title></strong>' +
+      '<span class="shorts-alert__body" data-shorts-alert-body></span>' +
       "</div>" +
       "</article>" +
       '<div class="shorts-results">' +

@@ -200,6 +200,12 @@ p, li, dl, dd {
   100% { background-position: -200% 0; }
 }
 
+.skeleton-line {
+  display: block;
+  height: 0.7rem;
+  border-radius: 999px;
+}
+
 /* ===== Utility: Error banner ===== */
 .error-banner {
   display: flex;

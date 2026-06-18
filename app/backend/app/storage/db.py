@@ -224,17 +224,15 @@ def _seed_messages(conn: sqlite3.Connection) -> None:
     """Insert initial mock inbox messages."""
     messages = [
         ("instagram", "Minh Trần", "comment", "Yêu cái reel mới 🔥 khi nào ra mắt vậy? Cần cái này lên feed gấp.", "2m"),
-        ("x", "@priya.codes", "mention", "Vừa thử workflow bạn đăng — tiết kiệm cả buổi chiều. Đã mention bạn trong thread của mình.", "11m"),
         ("facebook", "Quang Nguyễn", "dm", "Chào bạn! Cho mình xin bảng giá gói team nhé? Sắp tới onboard khoảng 12 người.", "18m"),
         ("youtube", "GrowthByDesign", "comment", "Kênh hay quá. Nhịp edit này chuẩn lắm — bạn cắt bằng phần mềm gì vậy?", "34m"),
         ("tiktok", "@maya.makes", "mention", "Đã duet tutorial của bạn, hy vọng bạn không phiền! Mọi người mê cái transition ở 0:14.", "47m"),
         ("instagram", "Hương Phạm", "dm", "Ý tưởng collab: mình chạy trang bền vững với 40k follow. Muốn cross-post gì đó.", "1h"),
-        ("x", "@devon_ux", "comment", "Quan điểm này chuẩn lắm. Đang bookmark cả thread cho buổi design crit.", "1h"),
-        ("youtube", "Thảo Lê", "dm", "Ngỏ ý tài trợ — tụi mình muốn góp studio bạn trong Q3 creator spotlight.", "2h"),
+        ("facebook", "Thảo Lê", "dm", "Ngỏ ý tài trợ — tụi mình muốn góp studio bạn trong Q3 creator spotlight.", "2h"),
         ("facebook", "Linh Vũ", "comment", "Đã share bài này với cả nhóm marketing. Cái slide before/after đáng xem lắm.", "3h"),
         ("tiktok", "@theclipfarm", "comment", "Thuật toán ưu ái cho mình xem cái này lúc 2h sáng — giờ xem 6 lần rồi.", "4h"),
         ("instagram", "Đức Trần", "mention", "Đã tag bạn trong story re-share — có ghi nguồn, cần gỡ thì báo mình nhé.", "5h"),
-        ("x", "@samira.builds", "dm", "Hỏi nhanh trước khi đăng ký: lịch có hỗ trợ TikTok carousel chưa, hay chỉ clip đơn?", "6h"),
+        ("youtube", "Minh Lê", "comment", "Video chất lượng lắm, subscribe ngay rồi. Làm thêm series này đi bạn!", "6h"),
     ]
     conn.executemany(
         "INSERT INTO messages (platform, author, kind, snippet, time_label) VALUES (?, ?, ?, ?, ?)",
@@ -247,9 +245,9 @@ def _seed_posts(conn: sqlite3.Connection) -> None:
     import json
     posts = [
         (1, "New product launch announcement for summer collection 🔥", json.dumps(["tiktok", "instagram"]), "published", None),
-        (1, "Behind the scenes: our team's creative process", json.dumps(["instagram", "x"]), "scheduled", "2026-06-18T09:00:00"),
-        (1, "5 tips for better social media engagement", json.dumps(["tiktok", "instagram", "x"]), "published", None),
-        (1, "Customer testimonial: how our platform saved them 20hrs/week", json.dumps(["linkedin", "x"]), "draft", None),
+        (1, "Behind the scenes: our team's creative process", json.dumps(["instagram", "tiktok"]), "scheduled", "2026-06-18T09:00:00"),
+        (1, "5 tips for better social media engagement", json.dumps(["tiktok", "instagram", "facebook"]), "published", None),
+        (1, "Customer testimonial: how our platform saved them 20hrs/week", json.dumps(["facebook", "youtube"]), "draft", None),
         (1, "Holiday campaign planning guide 🎄", json.dumps(["instagram", "facebook"]), "published", None),
     ]
     conn.executemany(
@@ -262,12 +260,12 @@ def _seed_templates(conn: sqlite3.Connection) -> None:
     """Insert pre-built post templates."""
     import json
     templates = [
-        ("Product Launch", "Introducing our latest innovation — [product name] 🚀\n\nDesigned to help you [key benefit]. Now available for early access.\n\n#ProductLaunch #Innovation #NewDrop", json.dumps(["tiktok", "instagram", "x"]), "campaign"),
+        ("Product Launch", "Introducing our latest innovation — [product name] 🚀\n\nDesigned to help you [key benefit]. Now available for early access.\n\n#ProductLaunch #Innovation #NewDrop", json.dumps(["tiktok", "instagram", "facebook"]), "campaign"),
         ("Behind the Scenes", "Behind the scenes at [brand name] HQ 🎬\n\nHere's how we brought [project] to life. The process was intense but worth every second.\n\n#BehindTheScenes #BTS #CreativeProcess", json.dumps(["instagram", "tiktok"]), "engagement"),
-        ("Customer Testimonial", "Don't just take our word for it — here's what [customer] had to say about working with us 🌟\n\n\"[Quote about the experience/result]\"\n\n#ClientLove #Testimonial #RealResults", json.dumps(["linkedin", "x", "facebook"]), "social-proof"),
-        ("Tip / How-To", "Pro tip 🔑\n\n[One actionable tip]\n\nMost people don't know this, but it can save you hours. Save this for later!\n\n#ProTip #HowTo #Productivity", json.dumps(["tiktok", "instagram", "x"]), "educational"),
-        ("Poll / Question", "We want to hear from you! 🗳️\n\nWhich [topic] matters most to you right now?\n\nA) [Option 1]\nB) [Option 2]\nC) [Option 3]\nD) All of the above\n\nDrop your answer in the comments! 👇", json.dumps(["instagram", "x", "facebook"]), "interactive"),
-        ("Holiday Greeting", "Wishing you a wonderful [holiday] from all of us at [brand name]! 🎉\n\nThank you for being part of our journey this year. Here's to more amazing moments ahead.\n\n#HappyHolidays #[holiday] #Grateful", json.dumps(["instagram", "facebook", "linkedin"]), "seasonal"),
+        ("Customer Testimonial", "Don't just take our word for it — here's what [customer] had to say about working with us 🌟\n\n\"[Quote about the experience/result]\"\n\n#ClientLove #Testimonial #RealResults", json.dumps(["facebook", "youtube"]), "social-proof"),
+        ("Tip / How-To", "Pro tip 🔑\n\n[One actionable tip]\n\nMost people don't know this, but it can save you hours. Save this for later!\n\n#ProTip #HowTo #Productivity", json.dumps(["tiktok", "instagram", "facebook"]), "educational"),
+        ("Poll / Question", "We want to hear from you! 🗳️\n\nWhich [topic] matters most to you right now?\n\nA) [Option 1]\nB) [Option 2]\nC) [Option 3]\nD) All of the above\n\nDrop your answer in the comments! 👇", json.dumps(["instagram", "facebook"]), "interactive"),
+        ("Holiday Greeting", "Wishing you a wonderful [holiday] from all of us at [brand name]! 🎉\n\nThank you for being part of our journey this year. Here's to more amazing moments ahead.\n\n#HappyHolidays #[holiday] #Grateful", json.dumps(["instagram", "facebook", "youtube"]), "seasonal"),
     ]
     conn.executemany(
         "INSERT INTO templates (name, caption, platforms, category) VALUES (?, ?, ?, ?)",

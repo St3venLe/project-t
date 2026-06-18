@@ -49,3 +49,6 @@ app/data/
 **/*.mp3
 **/*.wav
 **/*.webm
+
+# Shorts pipeline runtime outputs
+app/backend/data/

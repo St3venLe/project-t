@@ -15,12 +15,12 @@ App.views.composer = (function () {
   var t = App.i18n ? App.i18n.t.bind(App.i18n) : function (k) { return k; };
 
   var COMPOSER_PLATFORMS = {
-    tiktok: {
-      label: "TikTok",
+    facebook: {
+      label: "Facebook",
       handle: "@acme.studio",
-      limit: 2200,
-      bg: "#000",
-      mark: '<path fill="#fff" d="M16.5 2c.3 2.1 1.6 3.8 3.5 4.2v2.6c-1.3.1-2.5-.2-3.6-.8v5.7c0 3.3-2.5 5.6-5.6 5.6-2.9 0-5.3-2.1-5.3-5 0-3 2.4-5 5.2-5 .3 0 .6 0 .9.1v2.8c-.3-.1-.6-.2-.9-.2-1.2 0-2.2.9-2.2 2.3 0 1.3 1 2.2 2.2 2.2 1.3 0 2.4-1 2.4-2.6V2h3.4Z"/>',
+      limit: 63206,
+      bg: "#1877f2",
+      mark: '<path fill="#fff" d="M14 9h2.5l.5-3H14V4.5c0-.9.3-1.5 1.6-1.5H17V.3C16.7.2 15.7 0 14.6 0 12.2 0 10.6 1.5 10.6 4.2V6H8v3h2.6v9H14V9Z"/>',
       actions: ["Like", "Comment", "Share"],
     },
     instagram: {
@@ -31,25 +31,25 @@ App.views.composer = (function () {
       mark: '<rect x="3" y="3" width="18" height="18" rx="5" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke="#fff" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="#fff"/>',
       actions: ["Like", "Comment", "Share"],
     },
-    x: {
-      label: "X",
-      handle: "@acmestudio",
-      limit: 280,
+    tiktok: {
+      label: "TikTok",
+      handle: "@acme.studio",
+      limit: 2200,
       bg: "#000",
-      mark: '<path fill="#fff" d="M18.2 2h3.3l-7.2 8.3L23 22h-6.6l-5.2-6.8L5.3 22H2l7.7-8.8L1.7 2h6.8l4.7 6.2L18.2 2Zm-1.2 18h1.8L7.1 3.9H5.2L17 20Z"/>',
-      actions: ["Reply", "Repost", "Like"],
+      mark: '<path fill="#fff" d="M16.5 2c.3 2.1 1.6 3.8 3.5 4.2v2.6c-1.3.1-2.5-.2-3.6-.8v5.7c0 3.3-2.5 5.6-5.6 5.6-2.9 0-5.3-2.1-5.3-5 0-3 2.4-5 5.2-5 .3 0 .6 0 .9.1v2.8c-.3-.1-.6-.2-.9-.2-1.2 0-2.2.9-2.2 2.3 0 1.3 1 2.2 2.2 2.2 1.3 0 2.4-1 2.4-2.6V2h3.4Z"/>',
+      actions: ["Like", "Comment", "Share"],
     },
-    linkedin: {
-      label: "LinkedIn",
-      handle: "Acme Studio",
-      limit: 3000,
-      bg: "#0a66c2",
-      mark: '<path fill="#fff" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.7h.05c.53-1 1.83-2.05 3.76-2.05 4 0 4.74 2.64 4.74 6.07V21h-4v-5.4c0-1.29-.02-2.95-1.8-2.95-1.8 0-2.07 1.4-2.07 2.85V21H9V9Z"/>',
-      actions: ["Like", "Comment", "Repost", "Send"],
+    youtube: {
+      label: "YouTube",
+      handle: "@acme.studio",
+      limit: 5000,
+      bg: "#ff0000",
+      mark: '<path fill="#fff" d="M9.7 8.4v7.2l6.2-3.6-6.2-3.6Z"/>',
+      actions: ["Like", "Comment", "Subscribe"],
     },
   };
 
-  var PLATFORM_ORDER = ["tiktok", "instagram", "x", "linkedin"];
+  var PLATFORM_ORDER = ["facebook", "instagram", "tiktok", "youtube"];
 
   /* Icons reused in a couple of places */
   var ICON_IMAGE =
