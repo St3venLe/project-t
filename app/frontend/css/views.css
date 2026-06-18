@@ -1090,6 +1090,36 @@
 
 .shorts-progress[hidden] { display: none; }
 
+/* Live status line: active stage + percent */
+.shorts-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.shorts-status__spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--accent-tint);
+  border-top-color: var(--accent);
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+.shorts-status__pct {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
 .shorts-steps {
   list-style: none;
   margin: 0;

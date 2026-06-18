@@ -53,7 +53,7 @@ def list_platforms(user=Depends(get_current_user)) -> list[PlatformStatus]:
     connected = list_tokens(workspace_id)
     connected_map: dict[str, PlatformToken] = {t.platform: t for t in connected}
 
-    all_platforms = ["facebook", "tiktok", "youtube"]
+    all_platforms = ["facebook", "instagram", "tiktok", "youtube"]
     return [
         PlatformStatus(
             platform=p,
@@ -73,11 +73,13 @@ def get_auth_url(
 ) -> PlatformAuthUrl:
     """Generate an OAuth authorization URL for a platform."""
     from app.services.facebook_adapter import FacebookAdapter
+    from app.services.instagram_adapter import InstagramAdapter
     from app.services.tiktok_adapter import TikTokAdapter
     from app.services.youtube_adapter import YouTubeAdapter
 
     adapters = {
         "facebook": FacebookAdapter,
+        "instagram": InstagramAdapter,
         "tiktok": TikTokAdapter,
         "youtube": YouTubeAdapter,
     }
@@ -101,11 +103,13 @@ async def oauth_callback(
 ) -> dict:
     """Handle OAuth callback. Exchanges code for tokens and stores them."""
     from app.services.facebook_adapter import FacebookAdapter
+    from app.services.instagram_adapter import InstagramAdapter
     from app.services.tiktok_adapter import TikTokAdapter
     from app.services.youtube_adapter import YouTubeAdapter
 
     adapters = {
         "facebook": FacebookAdapter,
+        "instagram": InstagramAdapter,
         "tiktok": TikTokAdapter,
         "youtube": YouTubeAdapter,
     }
@@ -147,7 +151,7 @@ def disconnect_platform(
     user=Depends(get_current_user),
 ) -> DisconnectResponse:
     """Disconnect a platform (soft-deletes the token)."""
-    if platform not in ("facebook", "tiktok", "youtube"):
+    if platform not in ("facebook", "instagram", "tiktok", "youtube"):
         raise HTTPException(status_code=400, detail=f"Unsupported platform: {platform}")
 
     workspace_id = _workspace_id(user)

@@ -164,10 +164,9 @@ def get_stats(_current_user: dict = Depends(get_current_user)) -> DashboardRespo
         ).fetchall()
         platform_names = {
             "facebook": ("Facebook", True),
-            "x": ("X / Twitter", True),
             "instagram": ("Instagram", True),
+            "tiktok": ("TikTok", True),
             "youtube": ("YouTube", True),
-            "tiktok": ("TikTok", False),
         }
         seen = set()
         accounts = []
@@ -191,29 +190,28 @@ def get_stats(_current_user: dict = Depends(get_current_user)) -> DashboardRespo
         ) from exc
 
 
-PLATFORM_NAMES = ["facebook", "x", "instagram", "youtube", "tiktok"]
+PLATFORM_NAMES = ["facebook", "instagram", "tiktok", "youtube"]
 
 # Realistic seed captions for top posts mock data
 _TOP_POST_CAPTIONS = [
     ("New product launch announcement for summer collection 🔥", "instagram"),
     ("Behind the scenes: our team's creative process", "instagram"),
-    ("5 social media tips that saved us 10 hours a week", "x"),
+    ("Studio renovation time-lapse — 3 weeks in 60 seconds", "tiktok"),
     ("Our Q2 growth report is live — check the numbers 👇", "facebook"),
     ("TikTok made us do it: the viral trend breakdown", "tiktok"),
     ("The ultimate content calendar template (free download)", "facebook"),
-    ("Why we switched from weekly to daily posting", "x"),
-    ("Studio renovation time-lapse — 3 weeks in 60 seconds", "tiktok"),
-    ("Client case study: how we grew their account 4x in 3 months", "linkedin"),
+    ("Channel Q&A — your questions answered", "youtube"),
+    ("5 social media tips that saved us 10 hours a week", "facebook"),
+    ("Client case study: how we grew their account 4x in 3 months", "youtube"),
     ("Monday motivation: what's your 2026 content goal?", "instagram"),
 ]
 
 # Engagement weights per (platform, hour) for creating realistic best-posting-times
 _PLATFORM_PEAK_HOURS = {
     "instagram": {7: 0.6, 8: 0.7, 9: 0.9, 10: 0.95, 11: 1.0, 12: 0.9, 17: 0.7, 18: 0.85, 19: 0.95, 20: 1.0, 21: 0.85},
-    "facebook": {8: 0.7, 9: 0.9, 10: 0.95, 11: 1.0, 12: 0.8, 13: 0.85, 18: 0.7, 19: 0.9, 20: 0.95, 21: 0.8},
-    "x":        {7: 0.8, 8: 1.0, 9: 0.95, 10: 0.85, 12: 0.9, 13: 0.85, 17: 0.85, 18: 0.95, 19: 0.9, 20: 0.7, 21: 0.7},
-    "youtube":  {10: 0.7, 11: 0.8, 12: 0.7, 14: 0.8, 15: 0.85, 16: 0.9, 17: 0.7, 19: 0.8, 20: 0.9, 21: 0.85},
-    "tiktok":   {7: 0.6, 8: 0.7, 11: 0.7, 12: 0.8, 17: 0.85, 18: 0.9, 19: 1.0, 20: 0.95, 21: 0.95, 22: 0.85, 23: 0.7},
+    "facebook":  {8: 0.7, 9: 0.9, 10: 0.95, 11: 1.0, 12: 0.8, 13: 0.85, 18: 0.7, 19: 0.9, 20: 0.95, 21: 0.8},
+    "tiktok":    {7: 0.6, 8: 0.7, 11: 0.7, 12: 0.8, 17: 0.85, 18: 0.9, 19: 1.0, 20: 0.95, 21: 0.95, 22: 0.85, 23: 0.7},
+    "youtube":   {10: 0.7, 11: 0.8, 12: 0.7, 14: 0.8, 15: 0.85, 16: 0.9, 17: 0.7, 19: 0.8, 20: 0.9, 21: 0.85},
 }
 
 DAYS_OF_WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -284,9 +282,8 @@ def get_insights(_current_user: dict = Depends(get_current_user)) -> InsightsRes
         platform_followers = {
             "instagram": 22400,
             "facebook": 12800,
-            "x": 7200,
+            "tiktok": 9600,
             "youtube": 4100,
-            "tiktok": 1700,
         }
         platform_breakdown_list = []
         for p in PLATFORM_NAMES:

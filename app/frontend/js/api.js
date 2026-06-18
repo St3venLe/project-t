@@ -199,25 +199,22 @@ App.api = (function () {
 
   var MOCK_ACCOUNTS = [
     { platform: "facebook", name: "Facebook", connected: true },
-    { platform: "x", name: "X / Twitter", connected: true },
     { platform: "instagram", name: "Instagram", connected: true },
+    { platform: "tiktok", name: "TikTok", connected: true },
     { platform: "youtube", name: "YouTube", connected: true },
-    { platform: "tiktok", name: "TikTok", connected: false },
   ];
 
   var MOCK_INBOX = [
     { id: 1, platform: "instagram", author: "Minh Trần", kind: "comment", time: "2m", snippet: "Yêu cái reel mới 🔥 khi nào ra mắt vậy? Cần cái này lên feed gấp." },
-    { id: 2, platform: "x", author: "@priya.codes", kind: "mention", time: "11m", snippet: "Vừa thử workflow bạn đăng — tiết kiệm cả buổi chiều. Đã mention bạn trong thread của mình." },
-    { id: 3, platform: "facebook", author: "Quang Nguyễn", kind: "dm", time: "18m", snippet: "Chào bạn! Cho mình xin bảng giá gói team nhé? Sắp tới onboard khoảng 12 người." },
-    { id: 4, platform: "youtube", author: "GrowthByDesign", kind: "comment", time: "34m", snippet: "Kênh hay quá. Nhịp edit này chuẩn lắm — bạn cắt bằng phần mềm gì vậy?" },
-    { id: 5, platform: "tiktok", author: "@maya.makes", kind: "mention", time: "47m", snippet: "Đã duet tutorial của bạn, hy vọng bạn không phiền! Mọi người mê cái transition ở 0:14." },
-    { id: 6, platform: "instagram", author: "Hương Phạm", kind: "dm", time: "1h", snippet: "Ý tưởng collab: mình chạy trang bền vững với 40k follow. Muốn cross-post gì đó." },
-    { id: 7, platform: "x", author: "@devon_ux", kind: "comment", time: "1h", snippet: "Quan điểm này chuẩn lắm. Đang bookmark cả thread cho buổi design crit." },
-    { id: 8, platform: "youtube", author: "Thảo Lê", kind: "dm", time: "2h", snippet: "Ngỏ ý tài trợ — tụi mình muốn góp studio bạn trong Q3 creator spotlight." },
-    { id: 9, platform: "facebook", author: "Linh Vũ", kind: "comment", time: "3h", snippet: "Đã share bài này với cả nhóm marketing. Cái slide before/after đáng xem lắm." },
-    { id: 10, platform: "tiktok", author: "@theclipfarm", kind: "comment", time: "4h", snippet: "Thuật toán ưu ái cho mình xem cái này lúc 2h sáng — giờ xem 6 lần rồi." },
-    { id: 11, platform: "instagram", author: "Đức Trần", kind: "mention", time: "5h", snippet: "Đã tag bạn trong story re-share — có ghi nguồn, cần gỡ thì báo mình nhé." },
-    { id: 12, platform: "x", author: "@samira.builds", kind: "dm", time: "6h", snippet: "Hỏi nhanh trước khi đăng ký: lịch có hỗ trợ TikTok carousel chưa, hay chỉ clip đơn?" },
+    { id: 2, platform: "facebook", author: "Quang Nguyễn", kind: "dm", time: "18m", snippet: "Chào bạn! Cho mình xin bảng giá gói team nhé? Sắp tới onboard khoảng 12 người." },
+    { id: 3, platform: "youtube", author: "GrowthByDesign", kind: "comment", time: "34m", snippet: "Kênh hay quá. Nhịp edit này chuẩn lắm — bạn cắt bằng phần mềm gì vậy?" },
+    { id: 4, platform: "tiktok", author: "@maya.makes", kind: "mention", time: "47m", snippet: "Đã duet tutorial của bạn, hy vọng bạn không phiền! Mọi người mê cái transition ở 0:14." },
+    { id: 5, platform: "instagram", author: "Hương Phạm", kind: "dm", time: "1h", snippet: "Ý tưởng collab: mình chạy trang bền vững với 40k follow. Muốn cross-post gì đó." },
+    { id: 6, platform: "facebook", author: "Thảo Lê", kind: "dm", time: "2h", snippet: "Ngỏ ý tài trợ — tụi mình muốn góp studio bạn trong Q3 creator spotlight." },
+    { id: 7, platform: "facebook", author: "Linh Vũ", kind: "comment", time: "3h", snippet: "Đã share bài này với cả nhóm marketing. Cái slide before/after đáng xem lắm." },
+    { id: 8, platform: "tiktok", author: "@theclipfarm", kind: "comment", time: "4h", snippet: "Thuật toán ưu ái cho mình xem cái này lúc 2h sáng — giờ xem 6 lần rồi." },
+    { id: 9, platform: "instagram", author: "Đức Trần", kind: "mention", time: "5h", snippet: "Đã tag bạn trong story re-share — có ghi nguồn, cần gỡ thì báo mình nhé." },
+    { id: 10, platform: "youtube", author: "Minh Lê", kind: "comment", time: "6h", snippet: "Video chất lượng lắm, subscribe ngay rồi. Làm thêm series này đi bạn!" },
   ];
 
   /* ========== Dashboard ========== */
@@ -422,16 +419,15 @@ App.api = (function () {
     platform_breakdown: [
       { platform: "instagram", posts: 23, avg_engagement: 7.2, followers: 22400 },
       { platform: "facebook", posts: 18, avg_engagement: 5.9, followers: 12800 },
-      { platform: "x", posts: 14, avg_engagement: 4.8, followers: 7200 },
+      { platform: "tiktok", posts: 14, avg_engagement: 8.7, followers: 9600 },
       { platform: "youtube", posts: 10, avg_engagement: 6.3, followers: 4100 },
-      { platform: "tiktok", posts: 8, avg_engagement: 8.7, followers: 1700 },
     ],
     top_posts: [
       { id: 1, caption: "New product launch announcement for summer collection 🔥", platform: "instagram", engagement: 2847, date: "2026-06-15" },
-      { id: 2, caption: "5 social media tips that saved us 10 hours a week", platform: "x", engagement: 2153, date: "2026-06-14" },
+      { id: 2, caption: "Studio renovation time-lapse — 3 weeks in 60 seconds", platform: "tiktok", engagement: 3210, date: "2026-06-14" },
       { id: 3, caption: "Behind the scenes: our team's creative process", platform: "instagram", engagement: 1892, date: "2026-06-13" },
       { id: 4, caption: "Our Q2 growth report is live — check the numbers 👇", platform: "facebook", engagement: 1541, date: "2026-06-12" },
-      { id: 5, caption: "Studio renovation time-lapse — 3 weeks in 60 seconds", platform: "tiktok", engagement: 3210, date: "2026-06-11" },
+      { id: 5, caption: "Channel Q&A — your questions answered", platform: "youtube", engagement: 1320, date: "2026-06-11" },
     ],
     content_mix: { images: 38.2, videos: 28.5, text: 24.1, links: 9.2 },
   };
@@ -505,10 +501,10 @@ App.api = (function () {
     var days = [];
     var mockPosts = [
       { caption: "New product launch announcement 🔥", platforms: ["instagram", "facebook"], scheduledAt: y + "-" + m + "-05T10:00:00" },
-      { caption: "Behind the scenes: creative process", platforms: ["instagram", "x"], scheduledAt: y + "-" + m + "-12T14:30:00" },
-      { caption: "Weekly tips thread — 5 tools we swear by", platforms: ["x", "linkedin"], scheduledAt: y + "-" + m + "-18T09:00:00" },
+      { caption: "Behind the scenes: creative process", platforms: ["instagram", "tiktok"], scheduledAt: y + "-" + m + "-12T14:30:00" },
+      { caption: "Weekly tips — 5 tools we swear by", platforms: ["facebook", "instagram"], scheduledAt: y + "-" + m + "-18T09:00:00" },
       { caption: "Client testimonial highlight reel", platforms: ["instagram", "tiktok"], scheduledAt: y + "-" + m + "-22T16:00:00" },
-      { caption: "Q3 campaign planning live stream", platforms: ["youtube", "x"], scheduledAt: y + "-" + m + "-28T11:00:00" },
+      { caption: "Q3 campaign planning live stream", platforms: ["youtube", "facebook"], scheduledAt: y + "-" + m + "-28T11:00:00" },
     ];
     for (var i = 0; i < mockPosts.length; i++) {
       var p = mockPosts[i];

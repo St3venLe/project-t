@@ -158,12 +158,83 @@ class YouTubeAdapter(PlatformAdapter):
         return items
 
     async def publish_post(self, draft: PostDraft) -> PublishResult:
-        # YouTube video upload requires the YouTube Data API v3 videos.insert
-        # endpoint with resumable upload. This is a heavyweight operation.
-        return PublishResult(
-            success=False,
-            error="Đăng video YouTube yêu cầu tải lên qua YouTube Studio. Vui lòng dùng Shorts Maker.",
-        )
+        """Upload a video to YouTube using the Google API client (resumable upload)."""
+        if not draft.media_urls:
+            return PublishResult(success=False, error="YouTube yêu cầu một file video để đăng.")
+        if not self._token:
+            return PublishResult(success=False, error="Phiên đăng nhập YouTube hết hạn — vui lòng kết nối lại.")
+
+        try:
+            import tempfile
+            import os
+            import asyncio
+            from googleapiclient.discovery import build
+            from googleapiclient.http import MediaFileUpload
+            from google.oauth2.credentials import Credentials
+
+            creds = Credentials(
+                token=self._token.access_token,
+                refresh_token=self._token.refresh_token,
+                token_uri=YOUTUBE_TOKEN_URL,
+                client_id=settings.youtube_client_id,
+                client_secret=settings.youtube_client_secret,
+            )
+
+            video_url = draft.media_urls[0]
+            title = draft.caption[:100] if draft.caption else "Untitled"
+            description = draft.caption or ""
+
+            # Download video to a temp file for the Google SDK (requires a file path)
+            video_bytes, content_type = await _fetch_video_bytes(video_url)
+
+            with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as tmp:
+                tmp.write(video_bytes)
+                tmp_path = tmp.name
+
+            try:
+                # Run synchronous Google SDK call in a thread to avoid blocking the event loop
+                def _upload() -> dict:
+                    youtube = build("youtube", "v3", credentials=creds)
+                    body = {
+                        "snippet": {
+                            "title": title,
+                            "description": description,
+                            "categoryId": "22",  # People & Blogs
+                        },
+                        "status": {"privacyStatus": "public"},
+                    }
+                    media = MediaFileUpload(
+                        tmp_path,
+                        mimetype=content_type or "video/mp4",
+                        resumable=True,
+                    )
+                    request = youtube.videos().insert(
+                        part="snippet,status",
+                        body=body,
+                        media_body=media,
+                    )
+                    response = None
+                    while response is None:
+                        _, response = request.next_chunk()
+                    return response
+
+                response = await asyncio.get_event_loop().run_in_executor(None, _upload)
+            finally:
+                try:
+                    os.unlink(tmp_path)
+                except OSError:
+                    pass
+
+            video_id = response.get("id", "")
+            return PublishResult(
+                success=True,
+                post_id=video_id,
+                post_url=f"https://www.youtube.com/watch?v={video_id}",
+            )
+
+        except Exception as exc:
+            _log.error("YouTube publish error: %s", exc)
+            return PublishResult(success=False, error=str(exc))
 
     async def fetch_analytics(self, period: str = "30d") -> AnalyticsData:
         try:
@@ -217,3 +288,12 @@ def _format_timestamp(ts: str) -> str:
         return "vừa xong"
     except Exception:
         return ""
+
+
+async def _fetch_video_bytes(url: str) -> tuple[bytes, str]:
+    """Fetch video from a URL and return (bytes, content_type)."""
+    async with httpx.AsyncClient(timeout=300.0, follow_redirects=True) as client:
+        resp = await client.get(url)
+        resp.raise_for_status()
+        content_type = resp.headers.get("content-type", "video/mp4").split(";")[0].strip()
+        return resp.content, content_type
