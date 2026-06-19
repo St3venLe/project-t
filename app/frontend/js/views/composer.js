@@ -15,12 +15,12 @@ App.views.composer = (function () {
   var t = App.i18n ? App.i18n.t.bind(App.i18n) : function (k) { return k; };
 
   var COMPOSER_PLATFORMS = {
-    tiktok: {
-      label: "TikTok",
+    facebook: {
+      label: "Facebook",
       handle: "@acme.studio",
-      limit: 2200,
-      bg: "#000",
-      mark: '<path fill="#fff" d="M16.5 2c.3 2.1 1.6 3.8 3.5 4.2v2.6c-1.3.1-2.5-.2-3.6-.8v5.7c0 3.3-2.5 5.6-5.6 5.6-2.9 0-5.3-2.1-5.3-5 0-3 2.4-5 5.2-5 .3 0 .6 0 .9.1v2.8c-.3-.1-.6-.2-.9-.2-1.2 0-2.2.9-2.2 2.3 0 1.3 1 2.2 2.2 2.2 1.3 0 2.4-1 2.4-2.6V2h3.4Z"/>',
+      limit: 63206,
+      bg: "#1877f2",
+      mark: '<path fill="#fff" d="M14 9h2.5l.5-3H14V4.5c0-.9.3-1.5 1.6-1.5H17V.3C16.7.2 15.7 0 14.6 0 12.2 0 10.6 1.5 10.6 4.2V6H8v3h2.6v9H14V9Z"/>',
       actions: ["Like", "Comment", "Share"],
     },
     instagram: {
@@ -31,25 +31,25 @@ App.views.composer = (function () {
       mark: '<rect x="3" y="3" width="18" height="18" rx="5" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke="#fff" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="#fff"/>',
       actions: ["Like", "Comment", "Share"],
     },
-    x: {
-      label: "X",
-      handle: "@acmestudio",
-      limit: 280,
+    tiktok: {
+      label: "TikTok",
+      handle: "@acme.studio",
+      limit: 2200,
       bg: "#000",
-      mark: '<path fill="#fff" d="M18.2 2h3.3l-7.2 8.3L23 22h-6.6l-5.2-6.8L5.3 22H2l7.7-8.8L1.7 2h6.8l4.7 6.2L18.2 2Zm-1.2 18h1.8L7.1 3.9H5.2L17 20Z"/>',
-      actions: ["Reply", "Repost", "Like"],
+      mark: '<path fill="#fff" d="M16.5 2c.3 2.1 1.6 3.8 3.5 4.2v2.6c-1.3.1-2.5-.2-3.6-.8v5.7c0 3.3-2.5 5.6-5.6 5.6-2.9 0-5.3-2.1-5.3-5 0-3 2.4-5 5.2-5 .3 0 .6 0 .9.1v2.8c-.3-.1-.6-.2-.9-.2-1.2 0-2.2.9-2.2 2.3 0 1.3 1 2.2 2.2 2.2 1.3 0 2.4-1 2.4-2.6V2h3.4Z"/>',
+      actions: ["Like", "Comment", "Share"],
     },
-    linkedin: {
-      label: "LinkedIn",
-      handle: "Acme Studio",
-      limit: 3000,
-      bg: "#0a66c2",
-      mark: '<path fill="#fff" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm6 0h3.8v1.7h.05c.53-1 1.83-2.05 3.76-2.05 4 0 4.74 2.64 4.74 6.07V21h-4v-5.4c0-1.29-.02-2.95-1.8-2.95-1.8 0-2.07 1.4-2.07 2.85V21H9V9Z"/>',
-      actions: ["Like", "Comment", "Repost", "Send"],
+    youtube: {
+      label: "YouTube",
+      handle: "@acme.studio",
+      limit: 5000,
+      bg: "#ff0000",
+      mark: '<path fill="#fff" d="M9.7 8.4v7.2l6.2-3.6-6.2-3.6Z"/>',
+      actions: ["Like", "Comment", "Subscribe"],
     },
   };
 
-  var PLATFORM_ORDER = ["tiktok", "instagram", "x", "linkedin"];
+  var PLATFORM_ORDER = ["facebook", "instagram", "tiktok", "youtube"];
 
   /* Icons reused in a couple of places */
   var ICON_IMAGE =
@@ -116,6 +116,8 @@ App.views.composer = (function () {
     var publishBtn = container.querySelector("[data-publish]");
     var mediaSlotEl = container.querySelector("[data-media-slot]");
     var dropZoneEl = container.querySelector("[data-dropzone]");
+    var linkAccountBtns = container.querySelectorAll("[data-link-accounts]");
+    var focusCaptionBtns = container.querySelectorAll("[data-focus-caption]");
 
     /* ---- State ---- */
     var active = { tiktok: true, instagram: true };
@@ -439,7 +441,7 @@ App.views.composer = (function () {
     function _saveDraft() {
       try {
         var platforms = [];
-        platformChipsEl.querySelectorAll(".cmp-chip.is-active").forEach(function (c) { platforms.push(c.dataset.platform); });
+        chipsEl.querySelectorAll(".cmp-chip.is-active").forEach(function (c) { platforms.push(c.dataset.platform); });
         localStorage.setItem(DRAFT_KEY, JSON.stringify({ caption: draftEl.value, platforms: platforms, savedAt: Date.now() }));
       } catch (e) {}
     }
@@ -454,11 +456,15 @@ App.views.composer = (function () {
         if (!draft.caption && !(draft.platforms && draft.platforms.length)) return;
         if (draft.caption) setDraft(draft.caption);
         if (draft.platforms && draft.platforms.length) {
-          platformChipsEl.querySelectorAll(".cmp-chip").forEach(function (c) {
-            c.classList.toggle("is-active", draft.platforms.indexOf(c.dataset.platform) !== -1);
+          active = {};
+          draft.platforms.forEach(function (pid) {
+            if (COMPOSER_PLATFORMS[pid]) active[pid] = true;
           });
+          if (!activeIds().length) active.tiktok = true;
+          renderChips();
+          refresh();
         }
-        var t = new Date(draft.savedAt), h = String(t.getHours()).padStart(2, "0"), m = String(t.getMinutes()).padStart(2, "0");
+        var savedAt = new Date(draft.savedAt), h = String(savedAt.getHours()).padStart(2, "0"), m = String(savedAt.getMinutes()).padStart(2, "0");
         flashStatus("Draft restored from " + h + ":" + m, "info");
         _clearDraft();
       } catch (e) {}
@@ -565,6 +571,18 @@ App.views.composer = (function () {
       });
     }
 
+    linkAccountBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        App.router.navigate("accounts");
+      });
+    });
+
+    focusCaptionBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        draftEl.focus();
+      });
+    });
+
     /* Device toggle */
     if (deviceEl) {
       deviceEl.addEventListener("click", function (e) {
@@ -661,9 +679,9 @@ App.views.composer = (function () {
       App.api.fetchTemplates().then(function (tpls) {
         if (!tpls || tpls.length === 0) { templatesEl.hidden = true; return; }
         templatesEl.hidden = false;
-        templateListEl.innerHTML = tpls.map(function (t) {
-          return '<button type="button" class="cmp-template-chip" data-template-id="' + t.id +
-            '" title="' + esc(t.caption.slice(0, 80)) + '">' + esc(t(t.name)) + "</button>";
+        templateListEl.innerHTML = tpls.map(function (tpl) {
+          return '<button type="button" class="cmp-template-chip" data-template-id="' + tpl.id +
+            '" title="' + esc(tpl.caption.slice(0, 80)) + '">' + esc(t(tpl.name)) + "</button>";
         }).join("");
       }).catch(function () { templatesEl.hidden = true; });
     }
@@ -701,9 +719,19 @@ App.views.composer = (function () {
   /* ---- Shell markup ---- */
   function buildShell() {
     return (
-      '<div class="view__head">' +
-      '<h1 class="view__title">' + t("Create post") + '</h1>' +
-      '<p class="view__sub">' + t("Draft once, tailor everywhere — with an AI assistant on hand.") + '</p>' +
+      '<div class="view__head composer-hero">' +
+      '<div>' +
+      '<h1 class="view__title">' + t("AI Composer") + '</h1>' +
+      '<p class="view__sub">' + t("Craft a post, schedule it, and let AI polish your copy.") + '</p>' +
+      '</div>' +
+      '<div class="composer-hero__actions">' +
+      '<button class="btn btn--outline" type="button" data-link-accounts>' +
+      svg('<path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1L13 19.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>', 17) +
+      t("Link accounts") + "</button>" +
+      '<button class="btn btn--accent" type="button" data-focus-caption>' +
+      svg('<path d="M4 20h4l10-10-4-4L4 16v4ZM14 6l4 4" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>', 17) +
+      t("Start writing") + "</button>" +
+      '</div>' +
       "</div>" +
       '<div class="composer">' +
 
@@ -718,6 +746,15 @@ App.views.composer = (function () {
         "</div>"
       ) +
 
+      section(t("Post details"), t("Write your caption — or let AI start it."),
+        '<div class="cmp-editor__head">' +
+        '<label class="cmp-editor__label" for="cmp-draft">' + t("Caption") + '</label>' +
+        '<span class="cmp-counter" data-counter aria-live="polite">0</span>' +
+        "</div>" +
+        '<textarea id="cmp-draft" class="cmp-textarea" data-draft rows="6" placeholder="' + esc(t("Write something worth sharing…")) + '"></textarea>' +
+        '<p class="cmp-editor__helper">' + t("The preview refreshes instantly for each selected app.") + '</p>'
+      ) +
+
       section(t("Media"), t("Share a photo or a video."),
         '<div class="cmp-media-actions">' +
         mediaButton("data-add-photo", t("Add photo"),
@@ -726,35 +763,9 @@ App.views.composer = (function () {
           '<rect x="3" y="6" width="13" height="12" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M16 10l5-3v10l-5-3v-4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>') +
         "</div>" +
         '<div class="cmp-dropzone" data-dropzone data-add-photo>' +
-        '<span class="cmp-dropzone__hint">' + t("or drag & drop a file here") + '</span>' +
+        '<span class="cmp-dropzone__hint">' + t("Drag, drop, or click to attach media") + '</span>' +
         "</div>" +
         '<div class="cmp-media-slot" data-media-slot hidden></div>'
-      ) +
-
-      section(t("Post details"), t("Write your caption — or let AI start it."),
-        '<div class="cmp-editor__head">' +
-        '<label class="cmp-editor__label" for="cmp-draft">' + t("Caption") + '</label>' +
-        '<span class="cmp-counter" data-counter aria-live="polite">0</span>' +
-        "</div>" +
-        '<textarea id="cmp-draft" class="cmp-textarea" data-draft rows="6" placeholder="' + esc(t("Write something worth sharing…")) + '"></textarea>' +
-        '<div class="cmp-ai">' +
-        '<div class="cmp-ai__bar">' +
-        '<span class="cmp-ai__spark" aria-hidden="true">' +
-        svg('<path d="M12 3l1.8 4.7L18.5 9.5 13.8 11.3 12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z" fill="currentColor"/><path d="M18.5 14.5l.8 2.1 2.2.8-2.2.8-.8 2.1-.8-2.1-2.2-.8 2.2-.8.8-2.1Z" fill="currentColor"/>', 15) +
-        "</span>" +
-        '<span class="cmp-ai__title">' + t("AI assist") + '</span>' +
-        "</div>" +
-        '<div class="cmp-ai__actions" data-ai-actions>' +
-        aiBtn("caption", t("Generate caption")) +
-        aiBtn("hashtags", t("Suggest hashtags")) +
-        aiBtn("tones", t("Rewrite in 3 tones")) +
-        aiBtn("engagement", t("Boost engagement")) +
-        "</div>" +
-        '<div class="cmp-tones" data-tones hidden>' +
-        '<span class="cmp-tones__label">' + t("Pick a tone to apply") + '</span>' +
-        '<div class="cmp-tones__list" data-tone-list></div>' +
-        "</div>" +
-        "</div>"
       ) +
 
       section(t("Schedule"), null,
@@ -782,6 +793,39 @@ App.views.composer = (function () {
       "</div>" +
       "</div>" +
       "</form>" +
+
+      /* ---------- Middle: AI + feature tools ---------- */
+      '<aside class="composer__assist" aria-label="' + t("AI assistant") + '">' +
+      '<section class="cmp-ai cmp-ai--dock">' +
+      '<div class="cmp-ai__bar">' +
+      '<span class="cmp-ai__spark" aria-hidden="true">' +
+      svg('<path d="M12 3l1.8 4.7L18.5 9.5 13.8 11.3 12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3Z" fill="currentColor"/><path d="M18.5 14.5l.8 2.1 2.2.8-2.2.8-.8 2.1-.8-2.1-2.2-.8 2.2-.8.8-2.1Z" fill="currentColor"/>', 15) +
+      "</span>" +
+      '<span class="cmp-ai__title">' + t("AI assistant") + '</span>' +
+      "</div>" +
+      '<p class="cmp-ai__desc">' + t("Draft, polish, tag, and tune the post without leaving the composer.") + '</p>' +
+      '<div class="cmp-ai__actions" data-ai-actions>' +
+      aiBtn("caption", t("Generate caption")) +
+      aiBtn("hashtags", t("Suggest hashtags")) +
+      aiBtn("tones", t("Rewrite in 3 tones")) +
+      aiBtn("engagement", t("Boost engagement")) +
+      "</div>" +
+      '<div class="cmp-tones" data-tones hidden>' +
+      '<span class="cmp-tones__label">' + t("Pick a tone to apply") + '</span>' +
+      '<div class="cmp-tones__list" data-tone-list></div>' +
+      "</div>" +
+      '</section>' +
+      '<section class="cmp-apps">' +
+      '<div class="cmp-apps__head">' +
+      '<h2 class="cmp-apps__title">' + t("Apps & features") + '</h2>' +
+      '<button class="cmp-apps__link" type="button" data-link-accounts>' + t("Manage") + '</button>' +
+      '</div>' +
+      featureItem(t("Link social accounts"), t("Connect TikTok, Facebook, YouTube and prepare more channels."), '<path d="M10 13a5 5 0 0 0 7.1 0l2.1-2.1a5 5 0 0 0-7.1-7.1L11 4.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M14 11a5 5 0 0 0-7.1 0l-2.1 2.1a5 5 0 0 0 7.1 7.1L13 19.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>') +
+      featureItem(t("Platform-safe limits"), t("The counter follows the tightest selected app limit."), '<path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/>') +
+      featureItem(t("Publishing queue"), t("Schedule later or publish now from one clean action row."), '<rect x="4" y="5" width="16" height="15" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 3v4m8-4v4M4 10h16M12 14v3l2 1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>') +
+      featureItem(t("Per-app previews"), t("Check the exact channel card before anything goes live."), '<rect x="4" y="4" width="16" height="12" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>') +
+      '</section>' +
+      '</aside>' +
 
       /* ---------- Right: preview ---------- */
       '<aside class="composer__preview" aria-label="' + t("Live preview") + '">' +
@@ -834,6 +878,18 @@ App.views.composer = (function () {
       '<svg viewBox="0 0 24 24" width="16" height="16" fill="none">' + (icons[id] || icons.caption) + "</svg></span>" +
       '<span class="cmp-ai-btn__label">' + esc(title) + "</span>" +
       "</button>"
+    );
+  }
+
+  function featureItem(title, body, icon) {
+    return (
+      '<article class="cmp-feature">' +
+      '<span class="cmp-feature__icon" aria-hidden="true">' + svg(icon, 18) + '</span>' +
+      '<span class="cmp-feature__copy">' +
+      '<strong>' + esc(title) + '</strong>' +
+      '<span>' + esc(body) + '</span>' +
+      '</span>' +
+      '</article>'
     );
   }
 
